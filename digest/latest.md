@@ -1,18 +1,20 @@
-Pundit Claims, the morning in plain words. Facts gathered Sun, Nov 29, 6:11 AM PT, covering everything since Sat, Nov 28, 6:11 AM PT. Every number here is measured.
+Pundit Claims, the morning in plain words. Facts gathered Mon, Nov 30, 6:12 AM PT, covering everything since Sun, Nov 29, 6:11 AM PT. Every number here is measured.
 
 WHAT CHANGED ON THE SITE
 - The site was not updated.
 
 SITE TRAFFIC
-- Real visitors (bots left out) since the last email: 23 page views in 12 visits.
-  - /: 9
-  - /people/gary-marcus: 7
-  - /people/ed-zitron: 3
-  - /search: 2
-  - /claims/marcus-5-recent-ominous-signs-for-generative-97a70e: 1
-  - /coverage: 1
-- Where they came from: t.co 8.
-- Everything Cloudflare served, bots included, by day: 2026-11-22 12060 page loads from 4126 unique visitors; 2026-11-23 20859 page loads from 9064 unique visitors; 2026-11-24 3773 page loads from 1554 unique visitors; 2026-11-25 3016 page loads from 1491 unique visitors; 2026-11-26 7844 page loads from 3876 unique visitors; 2026-11-27 6338 page loads from 3820 unique visitors; 2026-11-28 7017 page loads from 2112 unique visitors; 2026-11-29 5481 page loads from 1709 unique visitors.
+- Real visitors (bots left out) since the last email: 67 page views in 20 visits.
+  - /people/gary-marcus: 32
+  - /people/ed-zitron: 9
+  - /: 7
+  - /register/checked: 2
+  - /changes: 1
+  - /claims/marcus-breaking-employees-at-openai-and-e3792f: 1
+  - /claims/marcus-coming-soon-new-york-citys-hearing-9958bb: 1
+  - /claims/marcus-did-googleai-just-snooker-one-of-8878ca: 1
+- Where they came from: t.co 7, vuink.com 1.
+- Everything Cloudflare served, bots included, by day: 2026-11-23 20859 page loads from 9064 unique visitors; 2026-11-24 3774 page loads from 1552 unique visitors; 2026-11-25 3016 page loads from 1491 unique visitors; 2026-11-26 7844 page loads from 3876 unique visitors; 2026-11-27 6338 page loads from 3820 unique visitors; 2026-11-28 7016 page loads from 2112 unique visitors; 2026-11-29 7096 page loads from 2833 unique visitors; 2026-11-30 2418 page loads from 1562 unique visitors.
 
 GRADING WORK SAVED SINCE THE LAST EMAIL (the daily update does the grading, and only work saved to the site's records shows here)
 - None saved.
@@ -25,5 +27,5 @@ WAITING
 - The site is up to date with the work done.
 
 NEW FROM GARY AND ED (the register only covers posts up to its cutoff)
-- Gary Marcus: 0 posts since 2026-11-28, not in the register yet.
-- Ed Zitron: 0 posts since 2026-11-28, not in the register yet.
+- Gary Marcus: 0 posts since 2026-11-29, not in the register yet.
+- Ed Zitron: 0 posts since 2026-11-29, not in the register yet.
