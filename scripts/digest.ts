@@ -188,9 +188,13 @@ async function main() {
   const loops = [/\.runs\/review-loop\.sh/.test(ps) ? "the reviews-and-rewrites loop" : null, /scripts\/drive\.sh/.test(ps) ? "the full loop" : null].filter(Boolean);
   const stages = [...new Set([...ps.matchAll(/scripts\/(grade|review-batch|revise|probable|screen|fix|extract|discover)\.ts/g)].map((x) => x[1]))];
   const STAGE: Record<string, string> = { grade: "grading", "review-batch": "reviews", revise: "rewrites", probable: "probably right or wrong", screen: "screening", fix: "fixes", extract: "extraction", discover: "discovery" };
-  const loop = ON_GITHUB ? "" : loops.length
+  const onMac = ON_GITHUB ? "" : loops.length
     ? `Running now: ${loops.join(" and ")}, restarting every 15 minutes${stages.length ? `. Working at this moment: ${stages.map((s) => STAGE[s]).join(", ")}.` : ", with nothing to do at this moment."}`
-    : stages.length ? `No loop is running, but these are: ${stages.map((s) => STAGE[s]).join(", ")}.` : "Nothing is running on the Mac.";
+    : stages.length ? `No loop is running, but these are: ${stages.map((s) => STAGE[s]).join(", ")}.` : "";
+  // Whether the daily update ran, so the email states why nothing was saved
+  // instead of leaving the writer to guess (2026-11-30: it guessed "the Mac").
+  const dailyUpdate = await readDailyUpdate();
+  const loop = [dailyUpdate.line, onMac].filter(Boolean).join(" ");
 
   // What is queued, from count-only runs of each stage, then a dry run of the
   // next site update.
@@ -213,6 +217,7 @@ async function main() {
     update = { published: Number(dm[1]) - m.claims.length, held: Number(dm[3]) - m.held.length };
     waiting.push({ count: null, text: update.published || update.held ? `Work not on the site yet: an update now would change claims on the site by ${update.published >= 0 ? "+" : ""}${update.published} and held back by ${update.held >= 0 ? "+" : ""}${update.held}.` : "The site is up to date with the work done." });
   }
+  if (!work.length && dailyUpdate.ok && [rv, rw, pr].every((n) => n === 0)) workNote.push("Nothing is waiting, so there was nothing to grade.");
 
   // New posts from each person's publications after the register's cutoff.
   const cutoff = CONFIG.retrieval_cutoff;
@@ -265,7 +270,7 @@ async function main() {
 
   const facts = {
     generated_at: stamp(now), since: stamp(since), site: SITE, release: m.release_id, first_run: !prev,
-    people, totals: { published: m.claims.length, held: m.held.length }, changes, examples, work, failed, last_saved: lastSaved || null, limits, loop, waiting, update, posts, postCounts, traffic, notes,
+    people, totals: { published: m.claims.length, held: m.held.length }, changes, examples, work, failed, last_saved: lastSaved || null, daily_update: dailyUpdate, limits, loop, waiting, update, posts, postCounts, traffic, notes,
   };
   const htmlInput: DigestForHtml = {
     generated_at: facts.generated_at, site: SITE, firstRun: !prev, people, totals: facts.totals,
@@ -277,6 +282,40 @@ async function main() {
   fs.writeFileSync(snapFile, JSON.stringify(cur) + "\n");
   console.log(render(facts, htmlInput));
   if (push) pushDigest();
+}
+
+// The daily update's last runs, from GitHub. On GitHub the workflow passes
+// its own token. Elsewhere this uses the gh login, if there is one.
+type DailyUpdate = { ok: boolean; finished_at: string | null; conclusion: string | null; running_since: string | null; line: string };
+async function readDailyUpdate(): Promise<DailyUpdate> {
+  const pt = (iso: string) => new Date(iso).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/Los_Angeles" });
+  const out: DailyUpdate = { ok: false, finished_at: null, conclusion: null, running_since: null, line: "" };
+  try {
+    let token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN || "";
+    if (!token) { const r = spawnSync("gh", ["auth", "token"], { encoding: "utf8" }); token = r.status === 0 ? r.stdout.trim() : ""; }
+    let repo = process.env.GITHUB_REPOSITORY || "";
+    if (!repo) repo = /github\.com[:/]([^/]+\/[^/.]+)/.exec(git(["remote", "get-url", "origin"]))?.[1] ?? "";
+    if (!repo) throw new Error("no GitHub repository for this checkout");
+    const r = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/update.yml/runs?per_page=10`, { headers: { Accept: "application/vnd.github+json", "User-Agent": "punditclaims-digest", ...(token ? { Authorization: `Bearer ${token}` } : {}) }, signal: AbortSignal.timeout(30_000) });
+    if (!r.ok) throw new Error(`GitHub answered HTTP ${r.status}`);
+    const runs = ((await r.json()) as { workflow_runs: { status: string; conclusion: string | null; run_started_at: string; updated_at: string }[] }).workflow_runs;
+    const running = runs.find((x) => x.status !== "completed");
+    const done = runs.find((x) => x.status === "completed");
+    const parts: string[] = [];
+    if (running) { out.running_since = running.run_started_at; parts.push(`The daily update is running now (started ${pt(running.run_started_at)} PT).`); }
+    if (!done) parts.push("No finished daily update found.");
+    else {
+      out.finished_at = done.updated_at;
+      out.conclusion = done.conclusion;
+      out.ok = done.conclusion === "success";
+      const when = `${pt(done.updated_at)} PT`;
+      parts.push(out.ok ? `The daily update last finished ${when} with no errors.` : done.conclusion === "failure" ? `The daily update failed at ${when}.` : `The daily update last stopped at ${when} without finishing (${done.conclusion ?? "no result"}).`);
+      const hours = (Date.now() - new Date(done.updated_at).getTime()) / 3600_000;
+      if (hours > 36 && !running) parts.push(`None has finished in the ${Math.floor(hours)} hours since.`);
+    }
+    out.line = parts.join(" ");
+  } catch (e) { out.line = `Could not read whether the daily update ran: ${(e as Error).message}`; }
+  return out;
 }
 
 // Site traffic from Cloudflare, read with a read-only analytics token kept

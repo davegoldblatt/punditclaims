@@ -20,6 +20,8 @@ on:
         default: false
 permissions:
   contents: write
+  # Reads whether the daily update ran, for the grading section.
+  actions: read
 concurrency:
   group: digest
   cancel-in-progress: false
@@ -50,4 +52,5 @@ jobs:
         if: steps.today.outputs.skip != 'true'
         env:
           CF_ANALYTICS_TOKEN: ${{ secrets.CF_ANALYTICS_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: node --no-warnings scripts/digest.ts --push
