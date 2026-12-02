@@ -1,0 +1,134 @@
+{
+ "packet_id": "wyea-the-rot-bomb-bubble-851e50-p1",
+ "claim_revision_ref": {
+  "id": "wyea-the-rot-bomb-bubble-851e50",
+  "version": 2,
+  "content_hash": "ec590e5dccd1aa781e158566a2107ec19b7d189bbd184bb71818a1f5632c547d"
+ },
+ "contract_ref": {
+  "id": "wyea-the-rot-bomb-bubble-851e50",
+  "version": 1,
+  "content_hash": "c34bbbfe990ad8ddd0c19960aadae8a9bffca84454de8661fa50e2fb982972bc"
+ },
+ "evaluation_as_of": "2026-12-02",
+ "search_record": {
+  "queries": [
+   "Oracle 7.1 GW 300 billion OpenAI 2026 construction solvency",
+   "site.investor.oracle.com 2027 first quarter financial results September 2026",
+   "Oracle \"existential\" OpenAI 2026 7.1",
+   "site.oracle.com \"November\" \"2026\" \"financing\" \"incorrect\"",
+   "site.sec.gov Oracle \"August 31, 2026\" \"288\"",
+   "\"Oracle\" \"7.1\" \"300\" OpenAI Reuters"
+  ],
+  "sources_considered": [
+   {
+    "url": "https://www.oracle.com/news/announcement/q1fy27-earnings-release-2026-09-10/",
+    "used": true,
+    "why": "Primary financial disclosure for the target quarter."
+   },
+   {
+    "url": "https://www.oracle.com/news/announcement/oracle-statement-2026-11-20/",
+    "used": true,
+    "why": "Primary statement addressing funding, but outside the target quarter and not a solvency stress test."
+   },
+   {
+    "url": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526389274/orcl-20260831.htm",
+    "used": false,
+    "why": "read_page returned HTTP 403; the equivalent PDF was inspected."
+   },
+   {
+    "url": "https://d18rn0p25nwr6d.cloudfront.net/CIK-0001341439/461fdc14-9ec3-424f-b4fa-96fe6ff788ec.pdf",
+    "used": false,
+    "why": "Inspected contractual-obligation disclosures, but they did not establish the claimed dependence on this particular customer and capacity."
+   },
+   {
+    "url": "https://www.livemint.com/global/oracles-deluge-of-ai-debt-pushes-wall-street-to-the-limit-11776993854311.html",
+    "used": false,
+    "why": "Readable WSJ reporting about financing pressure, but its April period precedes the target quarter and it does not establish existential dependence."
+   }
+  ],
+  "performed_at": "2026-12-02T06:21:27Z"
+ },
+ "evidence_items": [
+  {
+   "id": "e1",
+   "role": "context",
+   "document_id": "oracle-com-news-announcement-q1fy27-earnings-release-2026-09-10",
+   "source_snapshot_id": "e97ede56d76ad614a702f709540759956f1f6b24fc9fbb566c58d26a72c325ca",
+   "publisher": "Oracle",
+   "source_type": "company_disclosure",
+   "url": "https://www.oracle.com/news/announcement/q1fy27-earnings-release-2026-09-10",
+   "locator": "Opening financial-results discussion, operating cash flow paragraph",
+   "receipt": {
+    "public_excerpt": "$23 billion",
+    "quote_hash": "81e0abafa7c40733d981300d78120b6fad671cf1ea6db394574f45ac21de5d78",
+    "verified": "exact"
+   },
+   "event_date": "2026-08-31",
+   "available_at": "2026-09-10",
+   "retrieved_at": "2026-10-29T10:16:33Z",
+   "relation": "context",
+   "explanation": "Operating cash flow is relevant to financial resilience. It does not measure Oracle's ability to survive the specified construction or customer-payment failures.",
+   "metric_scope": {
+    "company": "Oracle",
+    "metric": "Operating cash flow",
+    "currency": "USD",
+    "units": "billions",
+    "accounting_basis": "company_reported",
+    "fiscal_or_calendar": "fiscal",
+    "period_start": "2026-06-01",
+    "period_end": "2026-08-31",
+    "stock_or_flow": "flow",
+    "annualized_or_realized": "realized",
+    "gross_or_net": "net"
+   },
+   "audited": null,
+   "derived": null
+  },
+  {
+   "id": "e2",
+   "role": "context",
+   "document_id": "oracle-com-news-announcement-oracle-statement-2026-11-20",
+   "source_snapshot_id": "88cbe6ef3a7640436fd69d53a3120219a34058ec360c5bcec06b9340897e2503",
+   "publisher": "Oracle",
+   "source_type": "company_disclosure",
+   "url": "https://www.oracle.com/news/announcement/oracle-statement-2026-11-20",
+   "locator": "First paragraph",
+   "receipt": {
+    "public_excerpt": "secured all the funding",
+    "quote_hash": "ea528289e4ff4c43388991d0df27b2c2555d8c9e3b0bcb2d25ef93d5b9435906",
+    "verified": "exact"
+   },
+   "event_date": "2026-11-20",
+   "available_at": "2026-11-20",
+   "retrieved_at": "2026-11-24T19:47:40Z",
+   "relation": "context",
+   "explanation": "This is material reassurance about funding the build. It does not establish that Oracle could withstand OpenAI failing to pay, and it falls outside the target quarter.",
+   "metric_scope": {
+    "company": "Oracle",
+    "metric": "Funding availability for the OpenAI contract",
+    "currency": "USD",
+    "units": null,
+    "accounting_basis": "company_reported",
+    "fiscal_or_calendar": "unknown",
+    "period_start": null,
+    "period_end": "2026-11-20",
+    "stock_or_flow": "stock",
+    "annualized_or_realized": "not_applicable",
+    "gross_or_net": "not_applicable"
+   },
+   "audited": null,
+   "derived": null
+  }
+ ],
+ "material_counterevidence": [
+  "e1",
+  "e2"
+ ],
+ "unresolved_gaps": [
+  "No complete contract-level analysis establishes the effect of either failure scenario on Oracle's viability.",
+  "The precise 7.1GW scope and associated non-cancellable obligations were not verified.",
+  "The claim does not specify the accounting basis or payment dates of the $300 billion figure."
+ ],
+ "packet_hash": "5065190a71f315761ae0e4d75874be4b5ca889242b740ecea7cb6bb91d357e05"
+}

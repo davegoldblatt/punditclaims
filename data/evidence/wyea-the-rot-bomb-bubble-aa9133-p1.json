@@ -1,0 +1,129 @@
+{
+ "packet_id": "wyea-the-rot-bomb-bubble-aa9133-p1",
+ "claim_revision_ref": {
+  "id": "wyea-the-rot-bomb-bubble-aa9133",
+  "version": 1,
+  "content_hash": "b7fdac82a00f7e6b901ea7820348a50fc2a34fb5741a780dfe6e21c513a27afa"
+ },
+ "contract_ref": {
+  "id": "wyea-the-rot-bomb-bubble-aa9133",
+  "version": 1,
+  "content_hash": "0130bbc6713051241b629fd14a6c2930004372fa7f3d3ad1c72b077c531176ff"
+ },
+ "evaluation_as_of": "2026-12-02",
+ "search_record": {
+  "queries": [
+   "Federal Reserve November 2026 Financial Stability Report hyperscalers 3 trillion off balance sheet",
+   "Anthropic S-1 2026 895 billion commitments 435",
+   "site.theinformation.com \"718 billion\" OpenAI",
+   "OpenAI Anthropic trillion remaining performance obligations November 2026 Information"
+  ],
+  "sources_considered": [
+   {
+    "url": "https://www.federalreserve.gov/publications/files/financial-stability-report-20261113.pdf",
+    "used": true,
+    "why": "Read successfully. Establishes the cited categories and seven-company coverage, but its figures end in Q2 2026."
+   },
+   {
+    "url": "https://www.bankofengland.co.uk/financial-stability-report/2026/november-2026/",
+    "used": true,
+    "why": "Read successfully. Provides an independent exposure estimate with a different company population and inclusion of debt."
+   },
+   {
+    "url": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026068676/anthropicpbc-sx1ax1.htm",
+    "used": false,
+    "why": "read_page returned HTTP 403."
+   },
+   {
+    "url": "https://anthropic.soundcast.cc/filing/amendment-2026-11-02/",
+    "used": false,
+    "why": "A readable filing mirror was inspected, but one company's disclosure does not reconcile the aggregate or establish the missing OpenAI component."
+   },
+   {
+    "url": "https://www.theinformation.com/articles/anthropic-commits-spending-200-billion-googles-cloud-chips",
+    "used": false,
+    "why": "This is the post's linked source for OpenAI-related RPO. read_page returned HTTP 403."
+   }
+  ],
+  "performed_at": "2026-12-02T06:22:34Z"
+ },
+ "evidence_items": [
+  {
+   "id": "e1",
+   "role": "context",
+   "document_id": "federalreserve-gov-publications-files-financial-stability-report-20261113-pdf",
+   "source_snapshot_id": "bdb8145ae70f463df93f5ea7104d377dff2f96c0c6af2b75931fbaf44dadd711",
+   "publisher": "Federal Reserve Board",
+   "source_type": "official_statistics",
+   "url": "https://www.federalreserve.gov/publications/files/financial-stability-report-20261113.pdf",
+   "locator": "Box 2.2, page 24, Figure C and footnote 5",
+   "receipt": {
+    "public_excerpt": "other obligations have grown even more rapidly",
+    "quote_hash": "b1382fe7f5390c3b8bfa8e88f207e17e95dd663df6e7fb0f5d2df56410e41a2a",
+    "verified": "exact"
+   },
+   "event_date": "2026-06-30",
+   "available_at": "2026-11-13",
+   "retrieved_at": "2026-11-16T18:51:15Z",
+   "relation": "context",
+   "explanation": "The report records over $1 trillion of uncommenced leases and over $2 trillion of other commitments for seven companies, excluding Anthropic and OpenAI. These Q2 figures support the scale of the concern but do not establish the nine-company total for the target window.",
+   "metric_scope": {
+    "company": "Amazon; Alphabet; Broadcom; Meta Platforms; Microsoft; NVIDIA; Oracle",
+    "metric": "Undiscounted uncommenced leases, guarantees, and other contractual commitments",
+    "currency": "USD",
+    "units": "billions",
+    "accounting_basis": "estimate",
+    "fiscal_or_calendar": "calendar",
+    "period_start": "2026-06-30",
+    "period_end": "2026-06-30",
+    "stock_or_flow": "stock",
+    "annualized_or_realized": "not_applicable",
+    "gross_or_net": "gross"
+   },
+   "audited": null,
+   "derived": null
+  },
+  {
+   "id": "e2",
+   "role": "context",
+   "document_id": "bankofengland-co-uk-financial-stability-report-2026-november-2026",
+   "source_snapshot_id": "837ca4e33952c12673c6cc1da83e6bd05ce1808963617b9d30017d922f731a05",
+   "publisher": "Bank of England",
+   "source_type": "official_statistics",
+   "url": "https://www.bankofengland.co.uk/financial-stability-report/2026/november-2026",
+   "locator": "Risk outlook, AI financing discussion; footnotes 1 and 4",
+   "receipt": {
+    "public_excerpt": "at just over $4 trillion.",
+    "quote_hash": "c03c313f2ddb255a7bceac226750350d6a600e39b20dcfd6278a2c2134860f86",
+    "verified": "exact"
+   },
+   "event_date": "2026-11",
+   "available_at": "2026-11-26",
+   "retrieved_at": "2026-12-02T06:14:50Z",
+   "relation": "context",
+   "explanation": "This independently supports a multitrillion-dollar exposure scale. Its definition includes debt and a hyperscaler population naming SpaceX, so it cannot verify Zitron's specific nine-company commitments total.",
+   "metric_scope": {
+    "company": "Bank of England hyperscaler population, including Alphabet; Amazon; Microsoft; Meta; Oracle; SpaceX",
+    "metric": "Total potential exposure including debt, leases, purchase commitments, guarantees, and backstops",
+    "currency": "USD",
+    "units": "trillions",
+    "accounting_basis": "estimate",
+    "fiscal_or_calendar": "unknown",
+    "period_start": null,
+    "period_end": null,
+    "stock_or_flow": "stock",
+    "annualized_or_realized": "not_applicable",
+    "gross_or_net": "gross"
+   },
+   "audited": null,
+   "derived": null
+  }
+ ],
+ "material_counterevidence": [],
+ "unresolved_gaps": [
+  "No reconciled nine-company total with consistent measurement dates was established.",
+  "The cited OpenAI RPO component could not be read and checked.",
+  "The disclosures require reconciliation of overlapping contractual amounts and differing exposure categories."
+ ],
+ "packet_hash": "04844431fb2091f7177126b8d03c8e09420ebff7f350e61a70338c8033b9fd48"
+}
