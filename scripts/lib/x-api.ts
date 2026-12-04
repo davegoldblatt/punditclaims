@@ -184,6 +184,13 @@ async function xRequest<T>(
   return body;
 }
 
+export type XPostKind = "post" | "quote" | "reply_self" | "reply";
+
+export type XReferencedTweet = {
+  type: "replied_to" | "quoted" | "retweeted";
+  id: string;
+};
+
 export type XPost = {
   id: string;
   text: string;
@@ -192,7 +199,17 @@ export type XPost = {
   non_public_metrics?: Record<string, number>;
   author_id?: string;
   in_reply_to_user_id?: string;
+  referenced_tweets?: XReferencedTweet[];
 };
+
+export function classifyXPost(p: XPost, selfUserId: string): XPostKind {
+  const refs = p.referenced_tweets ?? [];
+  if (refs.some((r) => r.type === "replied_to") || p.in_reply_to_user_id) {
+    return p.in_reply_to_user_id === selfUserId ? "reply_self" : "reply";
+  }
+  if (refs.some((r) => r.type === "quoted")) return "quote";
+  return "post";
+}
 
 export async function me(cfg: XOAuthConfig): Promise<{ id: string; username: string; followers: number | null }> {
   const r = await xRequest<{ data: { id: string; username: string; public_metrics?: { followers_count?: number } } }>(
@@ -201,10 +218,17 @@ export async function me(cfg: XOAuthConfig): Promise<{ id: string; username: str
   return { id: r.data.id, username: r.data.username, followers: r.data.public_metrics?.followers_count ?? null };
 }
 
-export async function ownPosts(cfg: XOAuthConfig, userId: string, max = 20): Promise<XPost[]> {
+export async function ownPosts(cfg: XOAuthConfig, userId: string, max = 100): Promise<XPost[]> {
+  const clamped = Math.max(5, Math.min(100, Math.floor(max)));
   const r = await xRequest<{ data?: XPost[] }>(
     cfg, "GET", `/2/users/${userId}/tweets`,
-    { query: { max_results: String(max), "tweet.fields": "created_at,public_metrics,non_public_metrics", exclude: "retweets" } },
+    {
+      query: {
+        max_results: String(clamped),
+        "tweet.fields": "created_at,public_metrics,non_public_metrics,referenced_tweets,in_reply_to_user_id",
+        exclude: "retweets",
+      },
+    },
   );
   return r.data ?? [];
 }
