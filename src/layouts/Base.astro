@@ -58,6 +58,8 @@ const nav = [
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
+    {SITE.x && <meta name="twitter:site" content={`@${SITE.x}`} />}
+    {SITE.editorX && <meta name="twitter:creator" content={`@${SITE.editorX}`} />}
     <link rel="preload" href="/fonts/SchibstedGrotesk-var.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body>
@@ -91,6 +93,7 @@ const nav = [
           <a href="/search" aria-current={path === "/search" ? "page" : undefined}>Search</a>
           <a href="/api/release.json">Download the data (JSON)</a>
           <a href="/feed.xml">RSS</a>
+          {SITE.x && <a href={`https://x.com/${SITE.x}`} rel="me">X</a>}
         </nav>
         {m ? (
           <p>Updated {m.reference_date}. Deadlines are judged as of that date.</p>

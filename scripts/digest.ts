@@ -24,8 +24,9 @@ import { answerFor } from "../src/lib/answer.ts";
 import { pcts } from "../src/lib/split.ts";
 import { OUTCOME_LABEL, type Outcome } from "../src/policy.ts";
 import { CONFIG, joinNames } from "../src/config.ts";
-import { renderHtml, type DigestForHtml, type Example, type Post, type Traffic } from "./lib/digest-html.ts";
+import { renderHtml, type DigestForHtml, type Example, type Post, type Traffic, type XDigest } from "./lib/digest-html.ts";
 import { leftOutSentence, splitSweeps } from "./lib/traffic.ts";
+import { xKeysFromEnv, me as xMe, ownPosts as xOwnPosts, mentions as xMentions, type XPost } from "./lib/x-api.ts";
 
 const SITE = (process.env.PC_SITE_ORIGIN || "https://punditclaims.ai").replace(/\/+$/, "");
 const OUT = ".runs/digest";
@@ -267,14 +268,15 @@ async function main() {
   }
   const firstNames = joinNames(CONFIG.subjects.map((x) => x.name.split(" ")[0]));
   const traffic = await readTraffic(since);
+  const x = await readX(since, m);
 
   const facts = {
     generated_at: stamp(now), since: stamp(since), site: SITE, release: m.release_id, first_run: !prev,
-    people, totals: { published: m.claims.length, held: m.held.length }, changes, examples, work, failed, last_saved: lastSaved || null, daily_update: dailyUpdate, limits, loop, waiting, update, posts, postCounts, traffic, notes,
+    people, totals: { published: m.claims.length, held: m.held.length }, changes, examples, work, failed, last_saved: lastSaved || null, daily_update: dailyUpdate, limits, loop, waiting, update, posts, postCounts, traffic, x, notes,
   };
   const htmlInput: DigestForHtml = {
     generated_at: facts.generated_at, site: SITE, firstRun: !prev, people, totals: facts.totals,
-    changes: { ...changes, updates: changes.lastUpdate ? 1 : 0 }, examples, work, workNote, lastSaved: lastSaved || null, loop, limits, waiting, posts, postCounts, postsHeading: `New from ${firstNames}`, traffic,
+    changes: { ...changes, updates: changes.lastUpdate ? 1 : 0 }, examples, work, workNote, lastSaved: lastSaved || null, loop, limits, waiting, posts, postCounts, postsHeading: `New from ${firstNames}`, traffic, x,
   };
   fs.writeFileSync(path.join(OUT, "latest.json"), JSON.stringify(facts, null, 2) + "\n");
   fs.writeFileSync(path.join(OUT, "latest.md"), render(facts, htmlInput));
@@ -377,6 +379,54 @@ async function readTraffic(since: Date): Promise<Traffic> {
   return out;
 }
 
+// X account metrics and mentions (DAV-501). Silent null until the X_* secrets
+// exist so the email stays clean before the account is live.
+async function readX(since: Date, m: Manifest): Promise<XDigest | null> {
+  const keys = xKeysFromEnv();
+  if (!keys) return null;
+  const recentDay = new Date(since.getTime() - 24 * 3600_000).toISOString().slice(0, 10);
+  const announced: { id: string; date: string; url: string; label: string }[] = [];
+  if (fs.existsSync("research/announced.json")) {
+    const ledger = JSON.parse(fs.readFileSync("research/announced.json", "utf8")) as { posted?: Record<string, string> };
+    const nameOf = new Map(m.subjects.map((s) => [s.id, s.name]));
+    const byId = new Map(m.claims.map((c) => [c.claim_id, c]));
+    for (const [id, d] of Object.entries(ledger.posted ?? {})) {
+      if (d < recentDay) continue;
+      const c = byId.get(id);
+      const person = c ? (nameOf.get(c.subject_id) ?? c.subject_id) : "";
+      const quote = c ? clip((c.occurrences[0]?.excerpt ?? "").replace(/\s+/g, " "), 120) : id;
+      announced.push({ id, date: d, url: `${SITE}/claims/${id}`, label: person ? `${person}: "${quote}"` : id });
+    }
+  }
+  try {
+    const who = await xMe(keys);
+    const weekAgoDate = new Date(since.getTime() - 6 * 24 * 3600_000);
+    const weekAgo = stamp(weekAgoDate);
+    const posts = (await xOwnPosts(keys, who.id, 20)).filter((p) => new Date(p.created_at) >= weekAgoDate);
+    const ment = (await xMentions(keys, who.id, weekAgo, 50)).sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
+    const metric = (p: XPost, k: string, np = false) => (np ? p.non_public_metrics?.[k] : p.public_metrics?.[k]) ?? null;
+    return {
+      username: who.username,
+      followers: who.followers,
+      announced,
+      posts: posts.map((p) => ({
+        id: p.id, url: `https://x.com/${who.username}/status/${p.id}`, text: p.text, created_at: p.created_at,
+        impressions: metric(p, "impression_count", true) ?? metric(p, "impression_count"),
+        likes: metric(p, "like_count") ?? 0, replies: metric(p, "reply_count") ?? 0,
+        reposts: metric(p, "retweet_count") ?? 0, bookmarks: metric(p, "bookmark_count") ?? 0, quotes: metric(p, "quote_count") ?? 0,
+      })),
+      mentions: ment.map((x) => ({
+        id: x.id, url: `https://x.com/${x.username ?? "i"}/status/${x.id}`,
+        from: x.username ? `@${x.username}` : x.author_id ?? "?", text: x.text, created_at: x.created_at,
+        in_reply_to_us: x.in_reply_to_user_id === who.id, isNew: new Date(x.created_at) >= since,
+      })),
+    };
+  } catch (e) {
+    notes.push(`X: ${(e as Error).message}`);
+    return { username: "", followers: null, announced, posts: [], mentions: [], note: `Could not read the X account today: ${(e as Error).message}` };
+  }
+}
+
 // Plain words for the model: no ids, no pipeline vocabulary, no file names.
 function render(f: { generated_at: string; since: string; first_run: boolean; notes: string[]; update: { published: number; held: number } | null; changes: { lastUpdate: string | null } }, d: DigestForHtml): string {
   const pt = (iso: string) => new Date(iso).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/Los_Angeles" });
@@ -401,6 +451,24 @@ function render(f: { generated_at: string; since: string; first_run: boolean; no
     if (t.days.length) L.push(`- Everything Cloudflare served, bots included, by day: ${t.days.map((x) => `${x.date} ${x.pageViews} page loads from ${x.uniques} unique visitors`).join("; ")}.`);
   }
   for (const n of t.notes) L.push(`- ${n}`);
+  if (d.x) {
+    const noun = (v: number | null | undefined, w: string, p = `${w}s`) => (v == null ? `? ${p}` : `${v} ${v === 1 ? w : p}`);
+    L.push("", "X ACCOUNT");
+    if (d.x.note) L.push(`- ${d.x.note}`);
+    if (d.x.announced.length) { for (const a of d.x.announced) L.push(`- Posted ${a.date}: ${a.label} ${a.url}`); }
+    else L.push("- Nothing new posted from the ledger.");
+    if (d.x.username) L.push(`- Account: @${d.x.username}, ${d.x.followers ?? "unknown"} followers.`);
+    const own = d.x.posts.filter((p) => !p.text.startsWith("@"));
+    if (own.length) {
+      L.push("", "HOW THE POSTS ARE DOING (last 7 days, newest first)");
+      for (const p of own) L.push(`- ${noun(p.impressions, "view")}, ${noun(p.likes, "like")}, ${noun(p.replies, "reply", "replies")}, ${noun(p.reposts, "repost")}: "${p.text.replace(/\s+/g, " ").replace(/https?:\/\/\S+/g, "").trim().slice(0, 110)}" ${p.url}`);
+    }
+    const newMentions = d.x.mentions.filter((x) => x.isNew).length;
+    L.push("", `REPLIES AND MENTIONS (last 7 days, ${newMentions} new since yesterday)`);
+    if (d.x.mentions.length) {
+      for (const x of d.x.mentions) L.push(`- ${x.isNew ? "NEW · " : "earlier this week · "}${x.from}${x.in_reply_to_us ? ", replying to us" : ""}: "${x.text.replace(/\s+/g, " ").slice(0, 200)}" ${x.url}`);
+    } else L.push("- None.");
+  }
   L.push("", "GRADING WORK SAVED SINCE THE LAST EMAIL (the daily update does the grading, and only work saved to the site's records shows here)");
   if (d.work.length) for (const w of d.work) L.push(`- ${w.count} ${w.label}`); else L.push("- None saved.");
   for (const w of d.workNote) L.push(`- ${w}`);

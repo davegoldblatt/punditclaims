@@ -16,7 +16,12 @@ const FONTS = [
   { name: "Public Sans", data: font("PublicSans-700"), weight: 700 as const, style: "normal" as const },
 ];
 
-const PAPER = "#ffffff", INK = "#1b1d22", SOFT = "#545b67", RULE = "#d6d9df", ACCENT = "#3b2d9e";
+const PAPER = "#ffffff", INK = "#1d2142", SOFT = "#565b74", RULE = "#e1e3ec", ACCENT = "#2b3bc0", MARKER = "#ffe45e";
+const OUTCOME_STYLE: Record<string, { bg: string; fg: string; border: string }> = {
+  Supported: { bg: "#157a4b", fg: "#ffffff", border: "#157a4b" },
+  Contradicted: { bg: "#b3261e", fg: "#ffffff", border: "#b3261e" },
+  Mixed: { bg: "#d4a72c", fg: "#1d2142", border: "#a07a12" },
+};
 const W = 1200, H = 630, PAD = 64;
 
 type Node = { type: string; props: Record<string, unknown> };
@@ -34,7 +39,7 @@ function propSize(len: number): number {
 function frame(children: Node[], synthetic: boolean, host: string): Node {
   return h("div", { display: "flex", flexDirection: "column", width: W, height: H, backgroundColor: PAPER, color: INK, fontFamily: "Public Sans", borderTop: `14px solid ${ACCENT}` }, [
     h("div", { display: "flex", justifyContent: "space-between", alignItems: "center", padding: `34px ${PAD}px 0` }, [
-      h("div", { display: "flex", fontSize: 30, fontWeight: 700, letterSpacing: -0.5 }, "Pundit Claims"),
+      h("div", { display: "flex", fontSize: 30, fontWeight: 700, letterSpacing: -0.5, backgroundColor: MARKER, color: INK, padding: "4px 14px", borderRadius: 4 }, SITE.name),
       synthetic
         ? h("div", { display: "flex", fontSize: 22, fontWeight: 700, color: PAPER, backgroundColor: ACCENT, padding: "6px 14px", borderRadius: 4 }, "Synthetic preview, not a real record")
         : h("div", { display: "flex", fontSize: 22, color: SOFT }, host),
@@ -47,8 +52,13 @@ export type ClaimCard = { person: string; kind: string; proposition: string; lab
 
 export async function renderClaimCard(c: ClaimCard): Promise<Buffer> {
   const size = propSize(c.proposition.length);
+  const badge = OUTCOME_STYLE[c.label] ?? { bg: PAPER, fg: INK, border: INK };
   const labels = [c.label, ...c.flags].map((t, i) =>
-    h("div", { display: "flex", fontSize: 28, fontWeight: 700, padding: "6px 16px", border: `3px solid ${i === 0 ? INK : ACCENT}`, borderRadius: 5, backgroundColor: i === 0 ? PAPER : "#eeebfb", color: INK }, t));
+    h("div", {
+      display: "flex", fontSize: 28, fontWeight: 700, padding: "7px 18px",
+      border: `3px solid ${i === 0 ? badge.border : ACCENT}`, borderRadius: 5,
+      backgroundColor: i === 0 ? badge.bg : "#eceefc", color: i === 0 ? badge.fg : INK,
+    }, t));
   const dates = [`Said ${c.said}`, ...(c.evidenceAsOf ? [`Evidence as of ${c.evidenceAsOf}`] : [])];
   const tree = frame([
     h("div", { display: "flex", flexDirection: "column", flexGrow: 1, justifyContent: "center", padding: `0 ${PAD}px`, gap: 18 }, [
