@@ -26,7 +26,7 @@ import { OUTCOME_LABEL, type Outcome } from "../src/policy.ts";
 import { CONFIG, joinNames } from "../src/config.ts";
 import { renderHtml, type DigestForHtml, type Example, type Post, type Traffic, type XDigest } from "./lib/digest-html.ts";
 import { leftOutSentence, splitSweeps } from "./lib/traffic.ts";
-import { xConfigFromEnv, me as xMe, ownPosts as xOwnPosts, mentions as xMentions, type XPost } from "./lib/x-api.ts";
+import { xConfigFromEnv, me as xMe, ownPosts as xOwnPosts, mentions as xMentions, classifyXPost, type XPost } from "./lib/x-api.ts";
 
 const SITE = (process.env.PC_SITE_ORIGIN || "https://punditclaims.ai").replace(/\/+$/, "");
 const OUT = ".runs/digest";
@@ -411,7 +411,7 @@ async function readX(since: Date, m: Manifest): Promise<XDigest | null> {
     const who = await xMe(cfg);
     const weekAgoDate = new Date(since.getTime() - 6 * 24 * 3600_000);
     const weekAgo = stamp(weekAgoDate);
-    const posts = (await xOwnPosts(cfg, who.id, 20)).filter((p) => new Date(p.created_at) >= weekAgoDate);
+    const posts = (await xOwnPosts(cfg, who.id, 100)).filter((p) => new Date(p.created_at) >= weekAgoDate);
     const ment = (await xMentions(cfg, who.id, weekAgo, 50)).sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
     const metric = (p: XPost, k: string, np = false) => (np ? p.non_public_metrics?.[k] : p.public_metrics?.[k]) ?? null;
     return {
@@ -420,7 +420,10 @@ async function readX(since: Date, m: Manifest): Promise<XDigest | null> {
       announced,
       posts: posts.map((p) => ({
         id: p.id, url: `https://x.com/${who.username}/status/${p.id}`, text: p.text, created_at: p.created_at,
+        kind: classifyXPost(p, who.id),
         impressions: metric(p, "impression_count", true) ?? metric(p, "impression_count"),
+        profile_clicks: metric(p, "user_profile_clicks", true),
+        url_clicks: metric(p, "url_link_clicks", true),
         likes: metric(p, "like_count") ?? 0, replies: metric(p, "reply_count") ?? 0,
         reposts: metric(p, "retweet_count") ?? 0, bookmarks: metric(p, "bookmark_count") ?? 0, quotes: metric(p, "quote_count") ?? 0,
       })),
@@ -467,10 +470,24 @@ function render(f: { generated_at: string; since: string; first_run: boolean; no
     if (d.x.announced.length) { for (const a of d.x.announced) L.push(`- Posted ${a.date}: ${a.label} ${a.url}`); }
     else L.push("- Nothing new posted from the ledger.");
     if (d.x.username) L.push(`- Account: @${d.x.username}, ${d.x.followers ?? "unknown"} followers.`);
-    const own = d.x.posts.filter((p) => !p.text.startsWith("@"));
+    const isOwnPost = (p: NonNullable<DigestForHtml["x"]>["posts"][number]) =>
+      p.kind ? (p.kind === "post" || p.kind === "quote") : !p.text.startsWith("@");
+    const own = d.x.posts.filter(isOwnPost);
+    const outReplies = d.x.posts.filter((p) => p.kind === "reply");
+    const extraClicks = (p: NonNullable<DigestForHtml["x"]>["posts"][number]) => {
+      const bits: string[] = [];
+      if (p.profile_clicks != null) bits.push(noun(p.profile_clicks, "profile click"));
+      if (p.url_clicks != null) bits.push(noun(p.url_clicks, "link click"));
+      if (p.bookmarks) bits.push(noun(p.bookmarks, "bookmark"));
+      return bits.length ? `, ${bits.join(", ")}` : "";
+    };
     if (own.length) {
       L.push("", "HOW THE POSTS ARE DOING (last 7 days, newest first)");
-      for (const p of own) L.push(`- ${noun(p.impressions, "view")}, ${noun(p.likes, "like")}, ${noun(p.replies, "reply", "replies")}, ${noun(p.reposts, "repost")}: "${p.text.replace(/\s+/g, " ").replace(/https?:\/\/\S+/g, "").trim().slice(0, 110)}" ${p.url}`);
+      for (const p of own) L.push(`- ${p.kind === "quote" ? "[quote] " : ""}${noun(p.impressions, "view")}, ${noun(p.likes, "like")}, ${noun(p.replies, "reply", "replies")}, ${noun(p.reposts, "repost")}${extraClicks(p)}: "${p.text.replace(/\s+/g, " ").replace(/https?:\/\/\S+/g, "").trim().slice(0, 110)}" ${p.url}`);
+    }
+    if (outReplies.length) {
+      L.push("", `OUR REPLIES ON OTHER THREADS (last 7 days, ${outReplies.length} total)`);
+      for (const p of outReplies) L.push(`- ${noun(p.impressions, "view")}, ${noun(p.likes, "like")}, ${noun(p.replies, "reply", "replies")}${extraClicks(p)}: "${p.text.replace(/\s+/g, " ").replace(/https?:\/\/\S+/g, "").trim().slice(0, 110)}" ${p.url}`);
     }
     const newMentions = d.x.mentions.filter((x) => x.isNew).length;
     L.push("", `REPLIES AND MENTIONS (last 7 days, ${newMentions} new since yesterday)`);

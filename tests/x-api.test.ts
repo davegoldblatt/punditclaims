@@ -9,6 +9,7 @@ import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import {
+  classifyXPost,
   createPost,
   ensureFreshToken,
   isExpired,
@@ -173,8 +174,16 @@ test("media upload, alt text, post creation, and digest reads use exact X API v2
         return;
       }
       if (req.url?.startsWith("/2/users/42/tweets")) {
+        const u = new URL(req.url, "http://127.0.0.1");
+        assert.equal(u.searchParams.get("max_results"), "100");
+        assert.equal(u.searchParams.get("tweet.fields"), "created_at,public_metrics,non_public_metrics,referenced_tweets,in_reply_to_user_id");
         res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({
-          data: [{ id: "888001", text: "Hello", created_at: "2026-12-04T12:00:00Z", public_metrics: { like_count: 3 } }],
+          data: [
+            { id: "888001", text: "Hello", created_at: "2026-12-04T12:00:00Z", public_metrics: { like_count: 3 }, non_public_metrics: { impression_count: 120, user_profile_clicks: 5, url_link_clicks: 2 } },
+            { id: "888002", text: "Quote receipt", created_at: "2026-12-04T12:05:00Z", referenced_tweets: [{ type: "quoted", id: "555001" }] },
+            { id: "888003", text: "[1] Footnote link", created_at: "2026-12-04T12:10:00Z", in_reply_to_user_id: "42", referenced_tweets: [{ type: "replied_to", id: "888001" }] },
+            { id: "888004", text: "@alice thread reply", created_at: "2026-12-04T12:20:00Z", in_reply_to_user_id: "77", referenced_tweets: [{ type: "replied_to", id: "666001" }] },
+          ],
         }));
         return;
       }
@@ -194,7 +203,10 @@ test("media upload, alt text, post creation, and digest reads use exact X API v2
       const post = await createPost(cfg, "Claim text https://example.test/claims/c1", [mediaId]);
       assert.equal(post.id, "888001");
       const posts = await ownPosts(cfg, "42");
-      assert.equal(posts.length, 1);
+      assert.equal(posts.length, 4);
+      assert.equal(posts[0].non_public_metrics?.user_profile_clicks, 5);
+      assert.equal(posts[0].non_public_metrics?.url_link_clicks, 2);
+      assert.deepEqual(posts.map((p) => classifyXPost(p, "42")), ["post", "quote", "reply_self", "reply"]);
       const m = await mentions(cfg, "42", "2026-12-01T00:00:00Z");
       assert.equal(m[0].username, "reader1");
     });

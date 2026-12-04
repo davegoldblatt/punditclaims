@@ -17,7 +17,21 @@ export type XDigest = {
   username: string;
   followers: number | null;
   announced: { id: string; date: string; url: string; label: string }[];
-  posts: { id: string; url: string; text: string; created_at: string; impressions: number | null; likes: number; replies: number; reposts: number; bookmarks: number; quotes: number }[];
+  posts: {
+    id: string;
+    url: string;
+    text: string;
+    created_at: string;
+    kind?: "post" | "quote" | "reply_self" | "reply";
+    impressions: number | null;
+    profile_clicks?: number | null;
+    url_clicks?: number | null;
+    likes: number;
+    replies: number;
+    reposts: number;
+    bookmarks: number;
+    quotes: number;
+  }[];
   mentions: { id: string; url: string; from: string; text: string; created_at: string; in_reply_to_us: boolean; isNew: boolean }[];
   note?: string;
 };
@@ -108,19 +122,36 @@ export function renderHtml(d: DigestForHtml): string {
   if (d.x) {
     parts.push(h2(d.x.username ? `On X (@${d.x.username})` : "On X"));
     if (d.x.note) parts.push(plain(d.x.note));
-    const own = d.x.posts.filter((p) => !p.text.startsWith("@"));
+    const own = d.x.posts.filter((p) => (p.kind ? (p.kind === "post" || p.kind === "quote") : !p.text.startsWith("@")));
+    const outReplies = d.x.posts.filter((p) => p.kind === "reply");
     const newMentions = d.x.mentions.filter((x) => x.isNew).length;
-    if (d.x.followers != null || own.length) {
+    if (d.x.followers != null || own.length || outReplies.length) {
       parts.push(tiles(
         `${d.x.followers != null ? tile(num(d.x.followers), d.x.followers === 1 ? "follower" : "followers", ACCENT) : ""}`
         + `${tile(num(own.length), own.length === 1 ? "post this week" : "posts this week")}`
+        + `${outReplies.length ? tile(num(outReplies.length), outReplies.length === 1 ? "thread reply" : "thread replies") : ""}`
         + `${tile(num(newMentions), newMentions === 1 ? "new reply" : "new replies")}`,
       ));
     }
+    const fmtStats = (p: NonNullable<DigestForHtml["x"]>["posts"][number]) => {
+      const views = p.impressions == null ? "" : `${num(p.impressions)} views &middot; `;
+      const clicks = [
+        p.profile_clicks ? `${num(p.profile_clicks)} profile clicks` : "",
+        p.url_clicks ? `${num(p.url_clicks)} link clicks` : "",
+        p.bookmarks ? `${num(p.bookmarks)} bookmarks` : "",
+      ].filter(Boolean).join(" &middot; ");
+      return `${views}${num(p.likes)} likes &middot; ${num(p.replies)} replies &middot; ${num(p.reposts)} reposts${clicks ? ` &middot; ${clicks}` : ""}`;
+    };
     for (const p of own.slice(0, 6)) {
       const clean = p.text.replace(/\s+/g, " ").replace(/https?:\/\/\S+/g, "").trim();
-      const views = p.impressions == null ? "" : `${num(p.impressions)} views &middot; `;
-      parts.push(row(`<a href="${esc(p.url)}" style="font:600 15px/1.4 ${UI};color:${INK};text-decoration:none;">${esc(clean.slice(0, 140))}${clean.length > 140 ? "&hellip;" : ""}</a>${meta(`${views}${num(p.likes)} likes &middot; ${num(p.replies)} replies &middot; ${num(p.reposts)} reposts`)}`));
+      parts.push(row(`<a href="${esc(p.url)}" style="font:600 15px/1.4 ${UI};color:${INK};text-decoration:none;">${esc(clean.slice(0, 140))}${clean.length > 140 ? "&hellip;" : ""}</a>${meta(fmtStats(p))}`));
+    }
+    if (outReplies.length) {
+      parts.push(`<div style="margin-top:14px;">${label("Our replies on other threads")}</div>`);
+      for (const p of outReplies.slice(0, 6)) {
+        const clean = p.text.replace(/\s+/g, " ").replace(/https?:\/\/\S+/g, "").trim();
+        parts.push(row(`<a href="${esc(p.url)}" style="font:600 15px/1.4 ${UI};color:${INK};text-decoration:none;">${esc(clean.slice(0, 140))}${clean.length > 140 ? "&hellip;" : ""}</a>${meta(fmtStats(p))}`));
+      }
     }
     if (d.x.mentions.length) {
       parts.push(`<div style="margin-top:14px;">${label("Replies and mentions")}</div>`);
