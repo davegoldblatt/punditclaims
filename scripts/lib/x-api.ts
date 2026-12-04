@@ -275,10 +275,63 @@ export async function setMediaAltText(cfg: XOAuthConfig, mediaId: string, altTex
   });
 }
 
-// Publish a post on X, optionally with uploaded media ids. Returns the accepted post id.
-export async function createPost(cfg: XOAuthConfig, text: string, mediaIds: string[] = []): Promise<{ id: string; text: string }> {
-  const payload: { text: string; media?: { media_ids: string[] } } = { text };
+// Fetch a single post with author, media dimensions/alt text, reply refs, and expanded URLs.
+export async function getPost(
+  cfg: XOAuthConfig,
+  id: string,
+): Promise<{
+  id: string;
+  text: string;
+  author_id?: string;
+  created_at?: string;
+  referenced_tweets?: XReferencedTweet[];
+  expanded_urls: string[];
+  media: { media_key?: string; alt_text?: string; width?: number; height?: number }[];
+}> {
+  const r = await xRequest<{
+    data: {
+      id: string;
+      text: string;
+      author_id?: string;
+      created_at?: string;
+      referenced_tweets?: XReferencedTweet[];
+      entities?: { urls?: { expanded_url?: string }[] };
+    };
+    includes?: { media?: { media_key?: string; alt_text?: string; width?: number; height?: number }[] };
+  }>(cfg, "GET", `/2/tweets/${id}`, {
+    query: {
+      "tweet.fields": "created_at,author_id,attachments,referenced_tweets,entities",
+      expansions: "attachments.media_keys",
+      "media.fields": "alt_text,width,height",
+    },
+  });
+  return {
+    id: r.data.id,
+    text: r.data.text,
+    author_id: r.data.author_id,
+    created_at: r.data.created_at,
+    referenced_tweets: r.data.referenced_tweets,
+    expanded_urls: (r.data.entities?.urls ?? []).map((u) => u.expanded_url ?? "").filter(Boolean),
+    media: r.includes?.media ?? [],
+  };
+}
+
+// Publish a post on X, optionally with uploaded media ids, reply target, or quote target. Returns the accepted post id.
+export async function createPost(
+  cfg: XOAuthConfig,
+  text: string,
+  mediaIds: string[] = [],
+  opts: { replyToId?: string; quoteTweetId?: string } = {},
+): Promise<{ id: string; text: string }> {
+  const payload: {
+    text: string;
+    media?: { media_ids: string[] };
+    reply?: { in_reply_to_tweet_id: string };
+    quote_tweet_id?: string;
+  } = { text };
   if (mediaIds.length) payload.media = { media_ids: mediaIds };
+  if (opts.replyToId) payload.reply = { in_reply_to_tweet_id: opts.replyToId };
+  if (opts.quoteTweetId) payload.quote_tweet_id = opts.quoteTweetId;
   const r = await xRequest<{ data?: { id?: string; text?: string } }>(cfg, "POST", "/2/tweets", { json: payload });
   if (!r.data?.id) throw new Error("X API /2/tweets succeeded without returning data.id");
   return { id: r.data.id, text: r.data.text ?? text };

@@ -12,6 +12,7 @@ import {
   classifyXPost,
   createPost,
   ensureFreshToken,
+  getPost,
   isExpired,
   me,
   mentions,
@@ -209,6 +210,58 @@ test("media upload, alt text, post creation, and digest reads use exact X API v2
       assert.deepEqual(posts.map((p) => classifyXPost(p, "42")), ["post", "quote", "reply_self", "reply"]);
       const m = await mentions(cfg, "42", "2026-12-01T00:00:00Z");
       assert.equal(m[0].username, "reader1");
+    });
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("createPost supports replyToId and quoteTweetId and getPost returns verified media and reply links", async () => {
+  const { dir, file } = makeTempToken({
+    access_token: "tok-live",
+    refresh_token: "ref-live",
+    expires_at: "2099-01-01T00:00:00Z",
+  });
+  try {
+    const seenBodies: unknown[] = [];
+    await withMockServer((req, res) => {
+      if (req.url === "/2/tweets" && req.method === "POST") {
+        const body = JSON.parse(req.body);
+        seenBodies.push(body);
+        const id = seenBodies.length === 1 ? "900001" : "900002";
+        res.writeHead(201, { "Content-Type": "application/json" }).end(JSON.stringify({ data: { id, text: body.text } }));
+        return;
+      }
+      if (req.url?.startsWith("/2/tweets/900001")) {
+        res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({
+          data: {
+            id: "900001",
+            text: "[1] Footnote https://example.test/claims/c1",
+            author_id: "42",
+            created_at: "2026-12-04T22:20:00Z",
+            referenced_tweets: [{ type: "replied_to", id: "888001" }],
+            entities: { urls: [{ expanded_url: "https://example.test/claims/c1" }] },
+          },
+          includes: { media: [{ media_key: "m1", alt_text: "Card alt", width: 1200, height: 630 }] },
+        }));
+        return;
+      }
+      res.writeHead(404).end();
+    }, async (apiBase) => {
+      const cfg: XOAuthConfig = { clientId: "cid", clientSecret: "sec", tokenFile: file, apiBase };
+      const foot = await createPost(cfg, "[1] Footnote https://example.test/claims/c1", [], { replyToId: "888001" });
+      assert.equal(foot.id, "900001");
+      const qt = await createPost(cfg, "Contrast receipt", ["999001"], { quoteTweetId: "555001" });
+      assert.equal(qt.id, "900002");
+      assert.deepEqual(seenBodies, [
+        { text: "[1] Footnote https://example.test/claims/c1", reply: { in_reply_to_tweet_id: "888001" } },
+        { text: "Contrast receipt", media: { media_ids: ["999001"] }, quote_tweet_id: "555001" },
+      ]);
+      const live = await getPost(cfg, "900001");
+      assert.equal(live.author_id, "42");
+      assert.deepEqual(live.expanded_urls, ["https://example.test/claims/c1"]);
+      assert.equal(live.media[0].width, 1200);
+      assert.equal(live.referenced_tweets?.[0].id, "888001");
     });
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });

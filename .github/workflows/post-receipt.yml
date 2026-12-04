@@ -1,0 +1,107 @@
+name: post editorial receipt
+# Publishes a custom-copy editorial post (single receipt, 2-card diptych,
+# open-horizon spotlight, or quote-tweet) plus optional delayed self-reply
+# footnotes through X API v2 OAuth 2.0, sharing the `pundit-x-oauth`
+# concurrency lock with announce.yml and digest.yml so rotating R2 refresh
+# tokens can never race.
+on:
+  workflow_dispatch:
+    inputs:
+      claims:
+        description: "Comma-separated claim id(s) to render 1200x630 share cards for (1 for receipt/clocktower, 2 for diptych)"
+        required: false
+        default: ""
+      main_text:
+        description: "Main post body (<= 280 chars; no URL for receipt/diptych posts)"
+        required: true
+      footnote_text:
+        description: "Optional [1] self-reply footnote text (with claim permalink)"
+        required: false
+        default: ""
+      footnote2_text:
+        description: "Optional [2] self-reply footnote text (for 2-card diptychs)"
+        required: false
+        default: ""
+      quote_tweet_id:
+        description: "Optional numeric X post id to quote-tweet"
+        required: false
+        default: ""
+      delay_seconds:
+        description: "Seconds to wait between main post and [1] footnote self-reply (default 300)"
+        required: false
+        default: "300"
+      record_ledger:
+        description: "Also record claims in research/announced.json so backfill skips them"
+        type: boolean
+        default: false
+      dry_run:
+        description: "Render cards and check X OAuth 2.0 without publishing"
+        type: boolean
+        default: true
+permissions:
+  contents: write
+concurrency:
+  group: pundit-x-oauth
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      PC_SITE_ORIGIN: ${{ vars.PC_SITE_ORIGIN || 'https://punditclaims.ai' }}
+      X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
+      DRY_RUN: ${{ inputs.dry_run }}
+      RECEIPT_CLAIMS: ${{ inputs.claims }}
+      RECEIPT_MAIN_TEXT: ${{ inputs.main_text }}
+      RECEIPT_FOOTNOTE_TEXT: ${{ inputs.footnote_text }}
+      RECEIPT_FOOTNOTE2_TEXT: ${{ inputs.footnote2_text }}
+      RECEIPT_QUOTE_TWEET_ID: ${{ inputs.quote_tweet_id }}
+      RECEIPT_DELAY_SECONDS: ${{ inputs.delay_seconds }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Fetch X OAuth 2.0 token from private R2
+        if: ${{ env.X_CLIENT_ID != '' }}
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            bash scripts/ci/x-login.sh fetch --optional
+          else
+            bash scripts/ci/x-login.sh fetch
+          fi
+      - name: Render cards and publish editorial post + delayed footnote
+        id: pub
+        env:
+          X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+        run: node --no-warnings scripts/post-receipt.ts
+      - name: Save rotated X OAuth 2.0 token back to private R2
+        if: ${{ always() && env.X_CLIENT_ID != '' }}
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+        run: bash scripts/ci/x-login.sh save
+      - name: Record posted claim ids in ledger (optional)
+        if: ${{ inputs.record_ledger && !inputs.dry_run && inputs.claims != '' && steps.pub.outputs.post_id != '' }}
+        run: |
+          set -euo pipefail
+          node --no-warnings scripts/announce.ts --record "$RECEIPT_CLAIMS"
+          git config user.name "punditclaims announcer"
+          git config user.email "announcer@punditclaims.ai"
+          git add research/announced.json
+          if git diff --cached --quiet; then echo "ledger already contained these ids"; exit 0; fi
+          git commit -m "Announcer: record editorial receipt claims ($RECEIPT_CLAIMS) [CF-Pages-Skip]"
+          for i in 1 2 3 4; do git fetch -q origin main && git rebase -q origin/main && git push -q origin HEAD:main && exit 0 || sleep 5; done
+          echo "could not push ledger after 4 tries"; exit 1
