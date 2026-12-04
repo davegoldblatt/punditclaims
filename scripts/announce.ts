@@ -1,19 +1,19 @@
 // Announce strict settled claims: find claims newly settled by a release (or
 // pick the next never-announced settled claims for the daily drip), wait until
 // their live pages return 200, render each claim's 1200x630 share card PNG
-// locally (ADR 0004 keeps static per-claim PNGs out of dist/), and write the
-// posts the workflow sends.
+// locally (ADR 0004 keeps static per-claim PNGs out of dist/), post to X via
+// OAuth 2.0 (native PNG media upload + alt text + create post), and record
+// accepted claim ids in research/announced.json.
 //
 //   node --no-warnings scripts/announce.ts --before <sha> --after <sha>
 //   node --no-warnings scripts/announce.ts --claim <id>[,<id>]
 //   node --no-warnings scripts/announce.ts --backfill <n>
+//   node --no-warnings scripts/announce.ts --verify-auth [--force-refresh]
+//   node --no-warnings scripts/announce.ts --post <posts.json> [--posted-dir posted]
 //   node --no-warnings scripts/announce.ts --record <id>[,<id>]
 //
 // Flags: --no-wait (skip the live check), --force (ignore the ledger),
 //        --out <dir> (default .runs/announce)
-//
-// research/announced.json is the ledger of claim ids already posted; every
-// mode skips them unless --force is passed, and the workflow appends posted ids.
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
@@ -30,6 +30,14 @@ import {
   selectNewSettled,
   type AnnouncedLedger,
 } from "./lib/announce.ts";
+import {
+  createPost,
+  ensureFreshToken,
+  me,
+  setMediaAltText,
+  uploadMedia,
+  xConfigFromEnv,
+} from "./lib/x-api.ts";
 
 const LEDGER = "research/announced.json";
 const MAX_PER_RELEASE = 2;
@@ -41,6 +49,14 @@ function arg(name: string): string | null {
   return i >= 0 && i + 1 < process.argv.length ? process.argv[i + 1] : null;
 }
 const flag = (name: string) => process.argv.includes(name);
+
+function persistTokenToR2IfConfigured(tokenFile: string): void {
+  if (!process.env.R2_ACCESS_KEY_ID || !process.env.R2_SECRET_ACCESS_KEY || !process.env.R2_ENDPOINT) return;
+  execFileSync("bash", ["scripts/ci/x-login.sh", "save"], {
+    stdio: "inherit",
+    env: { ...process.env, PC_X_TOKEN_FILE: tokenFile, PC_X_TOKEN_DIR: path.dirname(tokenFile) },
+  });
+}
 
 function gitShow(spec: string): string | null {
   try {
@@ -107,8 +123,59 @@ async function waitLive(url: string, minutes: number): Promise<boolean> {
   return false;
 }
 
+async function verifyAuth(): Promise<void> {
+  const cfg = xConfigFromEnv({ onTokenSaved: persistTokenToR2IfConfigured });
+  if (!cfg) throw new Error("X OAuth 2.0 is not configured (need X_CLIENT_ID and PC_X_TOKEN_FILE)");
+  const tok = await ensureFreshToken(cfg, { forceRefresh: flag("--force-refresh") });
+  const who = await me(cfg);
+  if (SITE.x && who.username.toLowerCase() !== SITE.x.toLowerCase()) {
+    throw new Error(`X token belongs to @${who.username}, expected @${SITE.x}`);
+  }
+  console.log(`X OAuth 2.0 verified: @${who.username} (id ${who.id}, followers ${who.followers ?? "unknown"}, expires ${tok.expires_at})`);
+}
+
+async function postAll(postsPath: string): Promise<void> {
+  const posts = JSON.parse(fs.readFileSync(postsPath, "utf8")) as Post[];
+  if (!posts.length) { console.log("0 posts to publish"); return; }
+  const cfg = xConfigFromEnv({ onTokenSaved: persistTokenToR2IfConfigured });
+  if (!cfg) throw new Error("X OAuth 2.0 is not configured (need X_CLIENT_ID and PC_X_TOKEN_FILE)");
+  const postedDir = arg("--posted-dir") ?? "posted";
+  fs.mkdirSync(postedDir, { recursive: true });
+
+  const who = await me(cfg);
+  if (SITE.x && who.username.toLowerCase() !== SITE.x.toLowerCase()) {
+    throw new Error(`refusing to post: X token belongs to @${who.username}, expected @${SITE.x}`);
+  }
+  console.log(`posting ${posts.length} claim(s) as @${who.username}`);
+
+  let failed = 0;
+  for (const p of posts) {
+    try {
+      const mediaIds: string[] = [];
+      if (p.image) {
+        if (!fs.existsSync(p.image)) throw new Error(`share card missing: ${p.image}`);
+        const mediaId = await uploadMedia(cfg, fs.readFileSync(p.image));
+        if (p.alt) await setMediaAltText(cfg, mediaId, p.alt);
+        mediaIds.push(mediaId);
+      }
+      const created = await createPost(cfg, p.text, mediaIds);
+      const postUrl = `https://x.com/${who.username}/status/${created.id}`;
+      // Record acceptance immediately so even a subsequent failure never drops a live post.
+      fs.writeFileSync(path.join(postedDir, p.id), `${postUrl}\n`);
+      console.log(`posted ${p.id} -> ${postUrl}`);
+    } catch (err) {
+      failed++;
+      console.error(`failed to post ${p.id}: ${(err as Error).message}`);
+    }
+  }
+  if (failed > 0) throw new Error(`${failed} of ${posts.length} post(s) failed`);
+}
+
 async function main(): Promise<void> {
   if (arg("--record")) return record(arg("--record")!.split(",").map((s) => s.trim()));
+  if (flag("--verify-auth")) return verifyAuth();
+  if (arg("--post")) return postAll(arg("--post")!);
+
   const out = arg("--out") ?? ".runs/announce";
   fs.mkdirSync(out, { recursive: true });
   const manifest = loadRelease();
@@ -158,7 +225,7 @@ async function main(): Promise<void> {
     selected = selectBackfill(manifest, force ? new Set() : already, Math.floor(n));
     console.log(`backfill: ${selected.length} of ${totalRemaining} never-announced strict settled claims`);
   } else {
-    throw new Error("pass --before <sha> --after <sha>, --claim <id>, --backfill <n>, or --record <id>");
+    throw new Error("pass --before <sha> --after <sha>, --claim <id>, --backfill <n>, --verify-auth, --post <file>, or --record <id>");
   }
 
   const host = new URL(SITE.origin).host;

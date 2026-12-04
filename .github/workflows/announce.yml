@@ -1,11 +1,12 @@
 name: announce settled claims
-# Posts strict settled claims (Supported, Contradicted, Mixed) to X once their
-# pages are live: newly settled claims after a daily update release
-# (workflow_run / push), plus a daily back-catalogue drip (schedule).
+# Posts strict settled claims (Supported, Contradicted, Mixed) to X via OAuth
+# 2.0 once their pages are live: newly settled claims after a daily update
+# release (workflow_run / push), plus a daily back-catalogue drip (schedule).
 # research/announced.json is the ledger of what has been posted, so nothing
-# posts twice. Posting is skipped until the X_* secrets exist, so this is a
-# no-op until the account is set up. A manual dispatch with dry_run prints the
-# posts and renders their share cards instead of sending them.
+# posts twice. The rotating OAuth 2.0 refresh token lives in private Cloudflare
+# R2 (s3://robots-private/logins/pundit-x/oauth2.json) and the `post` job shares
+# the `pundit-x-oauth` concurrency group with digest.yml so overlapping runs
+# cannot lose a rotated token. Automated triggers skip until X_CLIENT_ID exists.
 on:
   workflow_run:
     workflows: ["daily update"]
@@ -26,7 +27,7 @@ on:
         required: false
         default: "2"
       dry_run:
-        description: "Print the posts and render their cards instead of sending them"
+        description: "Print the posts, render cards, and test X OAuth renewal without posting"
         type: boolean
         default: true
 permissions:
@@ -40,18 +41,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     outputs:
-      posts: ${{ steps.find.outputs.posts }}
+      ids: ${{ steps.find.outputs.ids }}
       count: ${{ steps.find.outputs.count }}
     env:
       PC_SITE_ORIGIN: ${{ vars.PC_SITE_ORIGIN || 'https://punditclaims.ai' }}
       ANNOUNCE_DAILY_COUNT: ${{ vars.ANNOUNCE_DAILY_COUNT || '2' }}
-      X_APP_KEY: ${{ secrets.X_APP_KEY }}
+      X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
     steps:
-      - name: Skip automated triggers until X keys exist
+      - name: Skip automated triggers until X OAuth 2.0 is configured
         id: gate
         run: |
-          if [ "${{ github.event_name }}" != "workflow_dispatch" ] && [ -z "$X_APP_KEY" ]; then
-            echo "X secrets are not configured yet; skipping automated announce"
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ] && [ -z "$X_CLIENT_ID" ]; then
+            echo "X OAuth 2.0 is not configured yet (X_CLIENT_ID unset); skipping automated announce"
             echo "skip=true" >> "$GITHUB_OUTPUT"
           else
             echo "skip=false" >> "$GITHUB_OUTPUT"
@@ -76,7 +77,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ "${{ steps.gate.outputs.skip }}" = "true" ]; then
-            echo "posts=[]" >> "$GITHUB_OUTPUT"
+            echo "ids=" >> "$GITHUB_OUTPUT"
             echo "count=0" >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -91,7 +92,7 @@ jobs:
           else
             node --no-warnings scripts/announce.ts --before "${{ github.event.before }}" --after "${{ github.sha }}"
           fi
-          echo "posts=$(jq -c . .runs/announce/posts.json)" >> "$GITHUB_OUTPUT"
+          echo "ids=$(jq -r '[.[].id] | join(",")' .runs/announce/posts.json)" >> "$GITHUB_OUTPUT"
           echo "count=$(jq length .runs/announce/posts.json)" >> "$GITHUB_OUTPUT"
 
   post:
@@ -99,15 +100,14 @@ jobs:
     if: ${{ needs.find.outputs.count != '0' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      max-parallel: 1
-      matrix:
-        post: ${{ fromJSON(needs.find.outputs.posts) }}
+    # Shared with digest.yml so overlapping runs never race on X's rotating refresh token.
+    concurrency:
+      group: pundit-x-oauth
+      cancel-in-progress: false
     env:
       DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.dry_run == 'true' }}
       PC_SITE_ORIGIN: ${{ vars.PC_SITE_ORIGIN || 'https://punditclaims.ai' }}
-      X_APP_KEY: ${{ secrets.X_APP_KEY }}
+      X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -117,32 +117,62 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Render the share card for ${{ matrix.post.id }}
-        run: node --no-warnings scripts/announce.ts --claim "${{ matrix.post.id }}" --no-wait --force
-      - name: Show the post
+      - name: Render share cards for selected claims
+        env:
+          IDS: ${{ needs.find.outputs.ids }}
+        run: node --no-warnings scripts/announce.ts --claim "$IDS" --no-wait --force
+      - name: Show composed posts and rendered cards
         run: |
-          echo "dry_run=$DRY_RUN  x=$([ -n "$X_APP_KEY" ] && echo keys || echo no-keys)"
-          jq -r '.[0].text' .runs/announce/posts.json
+          echo "dry_run=$DRY_RUN  x_oauth=$([ -n "$X_CLIENT_ID" ] && echo configured || echo not-configured)"
+          jq -r '.[] | "=== \(.id) (\(.text | length) chars) ===\n\(.text)\n"' .runs/announce/posts.json
           ls -lh .runs/announce/
-      - name: Post to X
-        if: ${{ env.DRY_RUN != 'true' && env.X_APP_KEY != '' }}
-        uses: nearform-actions/github-action-notify-twitter@cf757677c91daa5db0fc0db273b2c7356c6ccf6c # v1.3.0
+      - name: Fetch X OAuth 2.0 token from private R2
+        if: ${{ env.X_CLIENT_ID != '' }}
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            bash scripts/ci/x-login.sh fetch --optional
+          else
+            bash scripts/ci/x-login.sh fetch
+          fi
+      - name: Dry-run check of X OAuth 2.0 token renewal
+        if: ${{ env.DRY_RUN == 'true' && env.X_CLIENT_ID != '' }}
+        env:
+          X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+        run: |
+          if [ -z "${PC_X_TOKEN_FILE:-}" ]; then
+            echo "X OAuth 2.0 token not uploaded to R2 yet; skipping renewal check"
+            exit 0
+          fi
+          node --no-warnings scripts/announce.ts --verify-auth --force-refresh
+      - name: Publish posts to X (OAuth 2.0 media upload, alt text, create post)
+        if: ${{ env.DRY_RUN != 'true' && env.X_CLIENT_ID != '' }}
+        env:
+          X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+        run: node --no-warnings scripts/announce.ts --post .runs/announce/posts.json --posted-dir posted
+      - name: Save rotated X OAuth 2.0 token back to private R2
+        if: ${{ always() && env.X_CLIENT_ID != '' }}
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+        run: bash scripts/ci/x-login.sh save
+      - name: Upload accepted claim markers
+        if: ${{ always() && env.DRY_RUN != 'true' && env.X_CLIENT_ID != '' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          message: ${{ matrix.post.text }}
-          twitter-app-key: ${{ secrets.X_APP_KEY }}
-          twitter-app-secret: ${{ secrets.X_APP_SECRET }}
-          twitter-access-token: ${{ secrets.X_ACCESS_TOKEN }}
-          twitter-access-token-secret: ${{ secrets.X_ACCESS_TOKEN_SECRET }}
-          media: ${{ matrix.post.image }}
-          media-alt-text: ${{ matrix.post.alt }}
-      - name: Mark ${{ matrix.post.id }} as posted
-        if: ${{ env.DRY_RUN != 'true' && env.X_APP_KEY != '' }}
-        run: mkdir -p posted && echo "${{ matrix.post.id }}" > "posted/${{ matrix.post.id }}"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: ${{ env.DRY_RUN != 'true' && env.X_APP_KEY != '' }}
-        with:
-          name: posted-${{ matrix.post.id }}
+          name: posted-claims
           path: posted/
+          if-no-files-found: ignore
           retention-days: 3
 
   record:

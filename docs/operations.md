@@ -41,6 +41,22 @@ On the first pilot record, two reviews plus the final-text check cost an estimat
 
 Readers open a GitHub issue from the template, which carries the claim and assessment ids. The editor triages each one by hand and records the disposition (upheld, rejected, under review) with a reason. An upheld dispute that shows a verified problem goes through the invalidation path; a corrected record gets a new assessment through the full gate. Automated dispute triage is out of scope for the first release.
 
+## X auto-posting and morning metrics (OAuth 2.0)
+
+X apps created on or after 2026-12-01 cannot issue OAuth 1.0a user tokens, so both `.github/workflows/announce.yml` and `.github/workflows/digest.yml` use OAuth 2.0 Authorization Code with PKCE and rotating refresh tokens (`offline.access`).
+
+- **Scopes:** `tweet.read tweet.write users.read media.write offline.access`.
+- **GitHub Actions secrets:** `X_CLIENT_ID`, `X_CLIENT_SECRET` (for confidential Automated App / Bot clients), plus the existing private storage secrets (`R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_ENDPOINT`).
+- **Private token storage:** `s3://robots-private/logins/pundit-x/oauth2.json` in Cloudflare R2, fetched and saved back by `scripts/ci/x-login.sh` (same pattern as `scripts/ci/codex-login.sh`). Never committed to git, logs, or the public `digest` branch.
+- **1Password backup:** Employee vault → `Pundit Claims Twitter` (app `client_id`, `client_secret`, and account login).
+- **Concurrency:** both `announce.yml` (`post` job) and `digest.yml` share the `pundit-x-oauth` concurrency group (`cancel-in-progress: false`), and `scripts/lib/x-api.ts` saves any rotated `refresh_token` back to R2 immediately after renewal (plus an `if: always()` safety save at job end).
+- **First setup or re-authorization (if a refresh token is ever revoked or lost):** register callback `http://127.0.0.1:8787/callback` on the X app, sign into the bot account in a browser, and run:
+  ```sh
+  X_CLIENT_ID=... X_CLIENT_SECRET=... R2_ACCESS_KEY_ID=... R2_SECRET_ACCESS_KEY=... R2_ENDPOINT=... \
+    node --no-warnings scripts/x-oauth-setup.ts --upload
+  ```
+- **Daily drip rate:** defaults to `2` settled claims/day; override with repository variable `ANNOUNCE_DAILY_COUNT`.
+
 ## Not set up
 
 The domain punditclaims.ai is registered at Namecheap (2026-10-28, two-year term to 2028-10-28, auto-renew on, WHOIS privacy on). It still uses Namecheap's default DNS with the parking page and a redirect to www; nothing points at a host yet. The intended host is Cloudflare Pages, as for Because of AI: move the nameservers to Cloudflare, create a Pages project from the GitHub repository, add punditclaims.ai and www as custom domains, and set `PC_SITE_ORIGIN=https://punditclaims.ai` in the Pages build. No scheduled run exists. Each of those is a separate, explicit decision.

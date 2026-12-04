@@ -26,7 +26,7 @@ import { OUTCOME_LABEL, type Outcome } from "../src/policy.ts";
 import { CONFIG, joinNames } from "../src/config.ts";
 import { renderHtml, type DigestForHtml, type Example, type Post, type Traffic, type XDigest } from "./lib/digest-html.ts";
 import { leftOutSentence, splitSweeps } from "./lib/traffic.ts";
-import { xKeysFromEnv, me as xMe, ownPosts as xOwnPosts, mentions as xMentions, type XPost } from "./lib/x-api.ts";
+import { xConfigFromEnv, me as xMe, ownPosts as xOwnPosts, mentions as xMentions, type XPost } from "./lib/x-api.ts";
 
 const SITE = (process.env.PC_SITE_ORIGIN || "https://punditclaims.ai").replace(/\/+$/, "");
 const OUT = ".runs/digest";
@@ -379,11 +379,20 @@ async function readTraffic(since: Date): Promise<Traffic> {
   return out;
 }
 
-// X account metrics and mentions (DAV-501). Silent null until the X_* secrets
-// exist so the email stays clean before the account is live.
+// X account metrics and mentions (DAV-501). Silent null until X OAuth 2.0
+// (X_CLIENT_ID + private R2 token bundle) is configured so the email stays
+// clean before the account is authorized.
 async function readX(since: Date, m: Manifest): Promise<XDigest | null> {
-  const keys = xKeysFromEnv();
-  if (!keys) return null;
+  const cfg = xConfigFromEnv({
+    onTokenSaved: (tokenFile) => {
+      if (!process.env.R2_ACCESS_KEY_ID || !process.env.R2_SECRET_ACCESS_KEY || !process.env.R2_ENDPOINT) return;
+      execFileSync("bash", ["scripts/ci/x-login.sh", "save"], {
+        stdio: "inherit",
+        env: { ...process.env, PC_X_TOKEN_FILE: tokenFile, PC_X_TOKEN_DIR: path.dirname(tokenFile) },
+      });
+    },
+  });
+  if (!cfg) return null;
   const recentDay = new Date(since.getTime() - 24 * 3600_000).toISOString().slice(0, 10);
   const announced: { id: string; date: string; url: string; label: string }[] = [];
   if (fs.existsSync("research/announced.json")) {
@@ -399,11 +408,11 @@ async function readX(since: Date, m: Manifest): Promise<XDigest | null> {
     }
   }
   try {
-    const who = await xMe(keys);
+    const who = await xMe(cfg);
     const weekAgoDate = new Date(since.getTime() - 6 * 24 * 3600_000);
     const weekAgo = stamp(weekAgoDate);
-    const posts = (await xOwnPosts(keys, who.id, 20)).filter((p) => new Date(p.created_at) >= weekAgoDate);
-    const ment = (await xMentions(keys, who.id, weekAgo, 50)).sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
+    const posts = (await xOwnPosts(cfg, who.id, 20)).filter((p) => new Date(p.created_at) >= weekAgoDate);
+    const ment = (await xMentions(cfg, who.id, weekAgo, 50)).sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
     const metric = (p: XPost, k: string, np = false) => (np ? p.non_public_metrics?.[k] : p.public_metrics?.[k]) ?? null;
     return {
       username: who.username,
