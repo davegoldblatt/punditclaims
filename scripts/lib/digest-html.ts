@@ -13,6 +13,14 @@ export type Example = { person: string; quote: string; said: string; now: string
 export type Post = { person: string; title: string; date: string; url: string; isNew: boolean };
 export type WaitLine = { text: string; count: number | null };
 export type Traffic = { connected: boolean; people: null | People; left_out?: LeftOut | null; days: { date: string; pageViews: number; requests: number; uniques: number }[]; notes: string[] };
+export type XDigest = {
+  username: string;
+  followers: number | null;
+  announced: { id: string; date: string; url: string; label: string }[];
+  posts: { id: string; url: string; text: string; created_at: string; impressions: number | null; likes: number; replies: number; reposts: number; bookmarks: number; quotes: number }[];
+  mentions: { id: string; url: string; from: string; text: string; created_at: string; in_reply_to_us: boolean; isNew: boolean }[];
+  note?: string;
+};
 export type DigestForHtml = {
   generated_at: string;
   site: string;
@@ -31,6 +39,7 @@ export type DigestForHtml = {
   postCounts: { person: string; sinceCutoff: number; cutoff: string }[];
   postsHeading: string;
   traffic: Traffic;
+  x?: XDigest | null;
 };
 
 const INK = "#1d2142", SOFT = "#565b74", RULE = "#e1e3ec", PAPER = "#ffffff", ACCENT = "#2b3bc0";
@@ -94,6 +103,32 @@ export function renderHtml(d: DigestForHtml): string {
     }
   }
   for (const n of t.notes) parts.push(meta(esc(n)));
+
+  // X account metrics and mentions (shown once X secrets are configured).
+  if (d.x) {
+    parts.push(h2(d.x.username ? `On X (@${d.x.username})` : "On X"));
+    if (d.x.note) parts.push(plain(d.x.note));
+    const own = d.x.posts.filter((p) => !p.text.startsWith("@"));
+    const newMentions = d.x.mentions.filter((x) => x.isNew).length;
+    if (d.x.followers != null || own.length) {
+      parts.push(tiles(
+        `${d.x.followers != null ? tile(num(d.x.followers), d.x.followers === 1 ? "follower" : "followers", ACCENT) : ""}`
+        + `${tile(num(own.length), own.length === 1 ? "post this week" : "posts this week")}`
+        + `${tile(num(newMentions), newMentions === 1 ? "new reply" : "new replies")}`,
+      ));
+    }
+    for (const p of own.slice(0, 6)) {
+      const clean = p.text.replace(/\s+/g, " ").replace(/https?:\/\/\S+/g, "").trim();
+      const views = p.impressions == null ? "" : `${num(p.impressions)} views &middot; `;
+      parts.push(row(`<a href="${esc(p.url)}" style="font:600 15px/1.4 ${UI};color:${INK};text-decoration:none;">${esc(clean.slice(0, 140))}${clean.length > 140 ? "&hellip;" : ""}</a>${meta(`${views}${num(p.likes)} likes &middot; ${num(p.replies)} replies &middot; ${num(p.reposts)} reposts`)}`));
+    }
+    if (d.x.mentions.length) {
+      parts.push(`<div style="margin-top:14px;">${label("Replies and mentions")}</div>`);
+      for (const m of d.x.mentions.slice(0, 8)) {
+        parts.push(row(`<a href="${esc(m.url)}" style="font:600 15px/1.4 ${UI};color:${INK};text-decoration:none;">${esc(m.from)}</a>${m.isNew ? ` <span style="color:${ACCENT};font:600 12px/1 ${UI};text-transform:uppercase;">new</span>` : ""}<div style="font:400 14px/1.5 ${UI};color:${SOFT};margin-top:3px;">${esc(m.text.replace(/\s+/g, " ").slice(0, 200))}</div>`));
+      }
+    }
+  }
 
   // Grading work saved since the last email (the daily update does the grading).
   parts.push(h2("Grading work saved"));

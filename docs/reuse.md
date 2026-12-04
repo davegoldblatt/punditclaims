@@ -15,10 +15,12 @@ Source: https://github.com/davegoldblatt/becauseofai at the commit current on 20
 | `src/pages/sitemap.xml.ts` | `src/pages/sitemap.xml.ts` | hand-written sitemap with `lastmod` only from full dates |
 | `public/_headers` | `public/_headers` | the same header set without the analytics host and without `'unsafe-inline'` for scripts or styles |
 | `src/scripts/search.ts` | the Pagefind usage in `src/pages/search.astro` | the Pagefind JS API instead of Pagefind UI (Pagefind UI's `resetStyles` wipes site classes); excerpts are escaped and only `<mark>` is kept |
+| `scripts/announce.ts`, `scripts/lib/announce.ts`, `.github/workflows/announce.yml` | `scripts/announce.ts` and `.github/workflows/announce.yml` | posts strict settled claims from the release manifest, renders 1200×630 cards on the fly (ADR 0004), triggers on `daily update` completion + daily drip, balances subjects outcome-blind, and commits the ledger with `[CF-Pages-Skip]` |
+| `scripts/lib/x-api.ts` | `scripts/lib/x-api.ts` | same zero-dependency OAuth 1.0a reader for morning-email X metrics and mentions, with this site's User-Agent |
 
 Not reused, on purpose:
 
 - Because of AI's pre-gate publication exception (entries from before its gate stay published). Pundit Claims has no grandfathered records.
 - The source reader's network policy and medical full-text heuristics. The fetcher here checks every redirect hop and resolved address and bounds every body.
 - Any fallback that pushes directly to the production branch when a pull request cannot be opened.
-- Content, social accounts, posting workflows, medical grades, domain settings, secrets.
+- Content, social accounts, credentials, medical grades, domain settings, secrets.

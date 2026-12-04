@@ -1,0 +1,180 @@
+name: announce settled claims
+# Posts strict settled claims (Supported, Contradicted, Mixed) to X once their
+# pages are live: newly settled claims after a daily update release
+# (workflow_run / push), plus a daily back-catalogue drip (schedule).
+# research/announced.json is the ledger of what has been posted, so nothing
+# posts twice. Posting is skipped until the X_* secrets exist, so this is a
+# no-op until the account is set up. A manual dispatch with dry_run prints the
+# posts and renders their share cards instead of sending them.
+on:
+  workflow_run:
+    workflows: ["daily update"]
+    types: [completed]
+  push:
+    branches: [main]
+    paths: ["data/current-release.json"]
+  schedule:
+    - cron: "17 16 * * *"   # ~08:17 PST / 09:17 PDT: the back-catalogue drip
+  workflow_dispatch:
+    inputs:
+      claim:
+        description: "Claim id(s) to announce, comma-separated (leave blank with backfill to drip the back catalogue)"
+        required: false
+        default: ""
+      backfill:
+        description: "How many never-announced strict settled claims to post (used when claim is blank)"
+        required: false
+        default: "2"
+      dry_run:
+        description: "Print the posts and render their cards instead of sending them"
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: pundit-announce
+  cancel-in-progress: false
+jobs:
+  find:
+    if: ${{ github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      posts: ${{ steps.find.outputs.posts }}
+      count: ${{ steps.find.outputs.count }}
+    env:
+      PC_SITE_ORIGIN: ${{ vars.PC_SITE_ORIGIN || 'https://punditclaims.ai' }}
+      ANNOUNCE_DAILY_COUNT: ${{ vars.ANNOUNCE_DAILY_COUNT || '2' }}
+      X_APP_KEY: ${{ secrets.X_APP_KEY }}
+    steps:
+      - name: Skip automated triggers until X keys exist
+        id: gate
+        run: |
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ] && [ -z "$X_APP_KEY" ]; then
+            echo "X secrets are not configured yet; skipping automated announce"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.gate.outputs.skip != 'true'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - if: steps.gate.outputs.skip != 'true'
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.gate.outputs.skip != 'true'
+        run: npm ci
+      - name: Find strict settled claims to post and wait for their pages
+        id: find
+        env:
+          INPUT_CLAIM: ${{ github.event.inputs.claim }}
+          INPUT_BACKFILL: ${{ github.event.inputs.backfill }}
+        run: |
+          set -euo pipefail
+          if [ "${{ steps.gate.outputs.skip }}" = "true" ]; then
+            echo "posts=[]" >> "$GITHUB_OUTPUT"
+            echo "count=0" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ -n "$INPUT_CLAIM" ]; then
+            node --no-warnings scripts/announce.ts --claim "$INPUT_CLAIM"
+          elif [ "${{ github.event_name }}" = "schedule" ]; then
+            node --no-warnings scripts/announce.ts --backfill "$ANNOUNCE_DAILY_COUNT"
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            node --no-warnings scripts/announce.ts --backfill "${INPUT_BACKFILL:-0}"
+          elif [ "${{ github.event_name }}" = "workflow_run" ]; then
+            node --no-warnings scripts/announce.ts --before "${{ github.event.workflow_run.head_sha }}" --after "$(git rev-parse HEAD)"
+          else
+            node --no-warnings scripts/announce.ts --before "${{ github.event.before }}" --after "${{ github.sha }}"
+          fi
+          echo "posts=$(jq -c . .runs/announce/posts.json)" >> "$GITHUB_OUTPUT"
+          echo "count=$(jq length .runs/announce/posts.json)" >> "$GITHUB_OUTPUT"
+
+  post:
+    needs: find
+    if: ${{ needs.find.outputs.count != '0' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        post: ${{ fromJSON(needs.find.outputs.posts) }}
+    env:
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.dry_run == 'true' }}
+      PC_SITE_ORIGIN: ${{ vars.PC_SITE_ORIGIN || 'https://punditclaims.ai' }}
+      X_APP_KEY: ${{ secrets.X_APP_KEY }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Render the share card for ${{ matrix.post.id }}
+        run: node --no-warnings scripts/announce.ts --claim "${{ matrix.post.id }}" --no-wait --force
+      - name: Show the post
+        run: |
+          echo "dry_run=$DRY_RUN  x=$([ -n "$X_APP_KEY" ] && echo keys || echo no-keys)"
+          jq -r '.[0].text' .runs/announce/posts.json
+          ls -lh .runs/announce/
+      - name: Post to X
+        if: ${{ env.DRY_RUN != 'true' && env.X_APP_KEY != '' }}
+        uses: nearform-actions/github-action-notify-twitter@cf757677c91daa5db0fc0db273b2c7356c6ccf6c # v1.3.0
+        with:
+          message: ${{ matrix.post.text }}
+          twitter-app-key: ${{ secrets.X_APP_KEY }}
+          twitter-app-secret: ${{ secrets.X_APP_SECRET }}
+          twitter-access-token: ${{ secrets.X_ACCESS_TOKEN }}
+          twitter-access-token-secret: ${{ secrets.X_ACCESS_TOKEN_SECRET }}
+          media: ${{ matrix.post.image }}
+          media-alt-text: ${{ matrix.post.alt }}
+      - name: Mark ${{ matrix.post.id }} as posted
+        if: ${{ env.DRY_RUN != 'true' && env.X_APP_KEY != '' }}
+        run: mkdir -p posted && echo "${{ matrix.post.id }}" > "posted/${{ matrix.post.id }}"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ env.DRY_RUN != 'true' && env.X_APP_KEY != '' }}
+        with:
+          name: posted-${{ matrix.post.id }}
+          path: posted/
+          retention-days: 3
+
+  record:
+    needs: [find, post]
+    if: ${{ always() && needs.find.outputs.count != '0' && needs.post.result != 'skipped' && !(github.event_name == 'workflow_dispatch' && github.event.inputs.dry_run == 'true') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: posted-*
+          path: posted-all
+          merge-multiple: true
+      - name: Record the posted ids in the ledger and push
+        run: |
+          set -euo pipefail
+          ids=$( (ls posted-all 2>/dev/null || true) | tr '\n' ',' | sed 's/,$//')
+          if [ -z "$ids" ]; then echo "nothing was posted; ledger unchanged"; exit 0; fi
+          node --no-warnings scripts/announce.ts --record "$ids"
+          git config user.name "punditclaims announcer"
+          git config user.email "announcer@punditclaims.ai"
+          git add research/announced.json
+          git commit -m "Announcer: record posted claims ($ids) [CF-Pages-Skip]"
+          for i in 1 2 3 4; do git fetch -q origin main && git rebase -q origin/main && git push -q origin HEAD:main && exit 0 || sleep 5; done
+          echo "could not push the ledger after 4 tries"; exit 1

@@ -5,6 +5,14 @@ import { CONFIG, SUBJECT_NAMES } from "./config.ts";
 
 const ORIGIN_DEFAULT = "https://punditclaims.ai"; // registered 2026-10-28; same default as astro.config.mjs
 
+const editorXHandle = (() => {
+  for (const l of CONFIG.site.editor_links) {
+    const m = /^https:\/\/(?:x|twitter)\.com\/([A-Za-z0-9_]{1,15})\/?$/.exec(l.url);
+    if (m) return m[1];
+  }
+  return null;
+})();
+
 export const SITE = {
   name: CONFIG.site.name,
   topic: CONFIG.site.topic,
@@ -19,6 +27,9 @@ export const SITE = {
   originExplicit: Boolean(process.env.PC_SITE_ORIGIN),
   // The public repository that receives dispute issues.
   repo: CONFIG.site.repository,
+  // Optional X account handles (without "@"), for footer, /about, and card metadata.
+  x: CONFIG.site.x ?? null,
+  editorX: editorXHandle,
   editor: CONFIG.site.editor,
   editorLinks: CONFIG.site.editor_links,
   essay: CONFIG.site.provenance ? { title: CONFIG.site.provenance.title, url: CONFIG.site.provenance.url } : null,

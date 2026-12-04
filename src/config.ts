@@ -23,6 +23,9 @@ export const SubjectConfig = z.object({ id: Slug, name: z.string().min(1), photo
 export const RegisterConfig = z.object({
   site: z.object({
     name: z.string().min(1), topic: z.string().min(1), description: z.string().min(1), repository: Https, editor: z.string().min(1),
+    // Optional X (Twitter) handle for the site's automated account, without "@".
+    // null until the account exists, so the site never links to an unclaimed handle.
+    x: z.string().regex(/^[A-Za-z0-9_]{1,15}$/).nullable().optional(),
     // The editor's public pages, shown on the about page.
     editor_links: z.array(z.object({ label: z.string().min(1), text: z.string().min(1), url: Https }).strict()).default([]),
     private_contact: z.string().email().nullable(), provenance: z.object({ title: z.string(), url: Https, note: z.string() }).strict().nullable(),
