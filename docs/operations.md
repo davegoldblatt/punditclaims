@@ -43,13 +43,14 @@ Readers open a GitHub issue from the template, which carries the claim and asses
 
 ## X auto-posting and morning metrics (OAuth 2.0)
 
-X apps created on or after 2026-12-01 cannot issue OAuth 1.0a user tokens, so both `.github/workflows/announce.yml` and `.github/workflows/digest.yml` use OAuth 2.0 Authorization Code with PKCE and rotating refresh tokens (`offline.access`).
+X apps created on or after 2026-12-01 cannot issue OAuth 1.0a user tokens, so `.github/workflows/announce.yml`, `.github/workflows/post-receipt.yml`, and `.github/workflows/digest.yml` all use OAuth 2.0 Authorization Code with PKCE and rotating refresh tokens (`offline.access`).
 
 - **Scopes:** `tweet.read tweet.write users.read media.write offline.access`.
 - **GitHub Actions secrets:** `X_CLIENT_ID`, `X_CLIENT_SECRET` (for confidential Automated App / Bot clients), plus the existing private storage secrets (`R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_ENDPOINT`).
 - **Private token storage:** `s3://robots-private/logins/pundit-x/oauth2.json` in Cloudflare R2, fetched and saved back by `scripts/ci/x-login.sh` (same pattern as `scripts/ci/codex-login.sh`). Never committed to git, logs, or the public `digest` branch.
 - **1Password backup:** Employee vault → `Pundit Claims Twitter` (app `client_id`, `client_secret`, and account login).
-- **Concurrency:** both `announce.yml` (`post` job) and `digest.yml` share the `pundit-x-oauth` concurrency group (`cancel-in-progress: false`), and `scripts/lib/x-api.ts` saves any rotated `refresh_token` back to R2 immediately after renewal (plus an `if: always()` safety save at job end).
+- **Concurrency:** `announce.yml` (`post` job), `post-receipt.yml`, and `digest.yml` all share the `pundit-x-oauth` concurrency group (`cancel-in-progress: false`), and `scripts/lib/x-api.ts` saves any rotated `refresh_token` back to R2 immediately after renewal (plus an `if: always()` safety save at job end).
+- **Editorial receipt / diptych / quote posts:** `.github/workflows/post-receipt.yml` (`scripts/post-receipt.ts`) publishes custom-copy editorial posts with rendered `1200x630` share cards and optional delayed `[1]`/`[2]` self-reply footnotes via `workflow_dispatch` (`gh workflow run post-receipt.yml --ref main ...`), checking recent posts for idempotency and verifying readback via `GET /2/tweets/:id`.
 - **First setup or re-authorization (if a refresh token is ever revoked or lost):** register callback `http://127.0.0.1:8787/callback` on the X app, sign into the bot account in a browser, and run:
   ```sh
   X_CLIENT_ID=... X_CLIENT_SECRET=... R2_ACCESS_KEY_ID=... R2_SECRET_ACCESS_KEY=... R2_ENDPOINT=... \
