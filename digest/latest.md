@@ -1,29 +1,34 @@
-Pundit Claims, the morning in plain words. Facts gathered Sun, Dec 6, 6:11 AM PT, covering everything since Sat, Dec 5, 6:11 AM PT. Every number here is measured.
+Pundit Claims, the morning in plain words. Facts gathered Mon, Dec 7, 6:12 AM PT, covering everything since Sun, Dec 6, 6:11 AM PT. Every number here is measured.
 
 WHAT CHANGED ON THE SITE
 - The site was not updated.
 
 SITE TRAFFIC
-- Real visitors (bots left out) since the last email: 541 page views in 526 visits.
-  - /people/gary-marcus: 10
-  - /claims/marcus-26-months-of-ridicule-and-failure-8dd634: 2
-  - /claims/marcus-ai-agents-hype-versus-reality-redux-5a7e45: 2
-  - /claims/marcus-breaking-jensen-is-back-and-the-market-437d19: 2
-  - /claims/marcus-breaking-when-dreams-for-ai-sanity-f48d55: 2
-  - /claims/marcus-evidence-that-llms-are-reaching-a-d3b9f2: 2
-  - /claims/marcus-has-google-gone-too-woke-why-even-83060f: 2
-  - /claims/marcus-levent-alpoge-has-solved-the-riemann-431bfa: 2
-- Where they came from: t.co 1.
-- Everything Cloudflare served, bots included, by day: 2026-11-29 7096 page loads from 2833 unique visitors; 2026-11-30 4704 page loads from 3127 unique visitors; 2026-12-01 7950 page loads from 2407 unique visitors; 2026-12-02 13980 page loads from 2135 unique visitors; 2026-12-03 8862 page loads from 1949 unique visitors; 2026-12-04 11834 page loads from 2443 unique visitors; 2026-12-05 16730 page loads from 5108 unique visitors; 2026-12-06 3334 page loads from 1513 unique visitors.
+- Real visitors (bots left out) since the last email: 150 page views in 150 visits.
+  - /: 1
+  - /claims/gm-agents-hyped-unreliable-2025: 1
+  - /claims/marcus-5-recent-ominous-signs-for-generative-d71145: 1
+  - /claims/marcus-agi-by-2027-b5cc78: 1
+  - /claims/marcus-agi-will-not-happen-in-your-lifetime-2b78a1: 1
+  - /claims/marcus-ai-agents-hype-versus-reality-redux-0d2294: 1
+  - /claims/marcus-ai-bot-swarms-threaten-to-undermine-21e95b: 1
+  - /claims/marcus-ai-coding-fantasy-meets-pac-man-b825bc: 1
+- Where they came from: m.baidu.com 5, t.co 1.
+- Everything Cloudflare served, bots included, by day: 2026-11-30 4704 page loads from 3127 unique visitors; 2026-12-01 7950 page loads from 2407 unique visitors; 2026-12-02 13980 page loads from 2135 unique visitors; 2026-12-03 8862 page loads from 1949 unique visitors; 2026-12-04 11834 page loads from 2443 unique visitors; 2026-12-05 16730 page loads from 5108 unique visitors; 2026-12-06 8015 page loads from 2302 unique visitors; 2026-12-07 2866 page loads from 1078 unique visitors.
 
 X ACCOUNT
-- Posted 2026-12-04: Gary Marcus: "Whether you think the models are “smart” (whatever that means) it is clear that they don’t have enough common sense to…" https://punditclaims.ai/claims/marcus-breaking-employees-at-openai-and-8d5be4
 - Posted 2026-12-05: Ed Zitron: "At some point the momentum behind NVIDIA slows." https://punditclaims.ai/claims/wyea-the-haters-gui-3212fe
 - Posted 2026-12-05: Gary Marcus: "Technical advances on so-called “capabilities” have NOT been accompanied by technical advances in being able to…" https://punditclaims.ai/claims/marcus-breaking-employees-at-openai-and-e3792f
 - Posted 2026-12-05: Ed Zitron: "If there was serious, “insatiable” demand for compute, there wouldn’t be excess compute." https://punditclaims.ai/claims/wyea-the-rot-bomb-bubble-125cab
+- Posted 2026-12-06: Ed Zitron: "In any case, there really is no changing this path. They are out of ideas." https://punditclaims.ai/claims/wyea-how-to-argue-with-an-ai-booster-80bd07
+- Posted 2026-12-06: Gary Marcus: "Nvidia is still down a third from what its peak was" https://punditclaims.ai/claims/marcus-breaking-jensen-is-back-and-the-market-0cef9e
+- Posted 2026-12-06: Ed Zitron: "It’s also fucking laughable how much everybody talks about the “dangers of China getting access to powerful AI.” It…" https://punditclaims.ai/claims/wyea-jensens-bizarre-adventure-aa2817
 - Account: @punditclaimsai, 1 followers.
 
 HOW THE POSTS ARE DOING (last 7 days, newest first)
+- 0 views, 0 likes, 0 replies, 0 reposts, 0 profile clicks, 0 link clicks: "Ed Zitron (2026-11-10) — Supported. China has had access to advanced NVIDIA GPUs for years despite export cont" https://x.com/punditclaimsai/status/2129709858652066239
+- 0 views, 0 likes, 0 replies, 0 reposts, 0 profile clicks, 0 link clicks: "Gary Marcus (2026-11-23) — Supported. Nvidia's stock is still down about a third from its peak." https://x.com/punditclaimsai/status/2129709855644737989
+- 0 views, 0 likes, 1 reply, 0 reposts, 0 profile clicks: "Aug. 25, 2025: Ed Zitron expected model improvements to keep requiring more tokens. Sept. 25, 2025: Google rep" https://x.com/punditclaimsai/status/2129652930324087078
 - 0 views, 0 likes, 0 replies, 0 reposts, 0 profile clicks, 0 link clicks: "Ed Zitron (2026-12-01) — Supported. Demand for AI compute is not insatiable, as shown by excess compute." https://x.com/punditclaimsai/status/2129346221743677510
 - 0 views, 0 likes, 0 replies, 0 reposts, 0 profile clicks, 0 link clicks: "Gary Marcus (2026-11-24) — Contradicted. Technical advances in AI capabilities have not been accompanied by te" https://x.com/punditclaimsai/status/2129346218577014979
 - 1 view, 0 likes, 1 reply, 0 reposts, 0 profile clicks: "Ed Zitron, July 21, 2025: "At some point the momentum behind NVIDIA slows." Feb. 27, 2026: LionTree reported N" https://x.com/punditclaimsai/status/2129279255305412983
@@ -37,7 +42,7 @@ GRADING WORK SAVED SINCE THE LAST EMAIL (the daily update does the grading, and 
 - None saved.
 - Nothing is waiting, so there was nothing to grade.
 - Last work saved: Fri, Dec 4, 9:32 AM PT.
-- The daily update last finished Sat, Dec 5, 9:29 AM PT with no errors.
+- The daily update last finished Sun, Dec 6, 9:42 AM PT with no errors.
 
 WAITING
 - 0 claims waiting for both AIs to check them
@@ -46,5 +51,5 @@ WAITING
 - The site is up to date with the work done.
 
 NEW FROM GARY AND ED (the register only covers posts up to its cutoff)
-- Gary Marcus: 0 posts since 2026-12-05, not in the register yet.
-- Ed Zitron: 0 posts since 2026-12-05, not in the register yet.
+- Gary Marcus: 0 posts since 2026-12-06, not in the register yet.
+- Ed Zitron: 0 posts since 2026-12-06, not in the register yet.
