@@ -1,33 +1,32 @@
-Pundit Claims, the morning in plain words. Facts gathered Sat, Dec 12, 6:12 AM PT, covering everything since Fri, Dec 11, 6:11 AM PT. Every number here is measured.
+Pundit Claims, the morning in plain words. Facts gathered Sun, Dec 13, 6:11 AM PT, covering everything since Sat, Dec 12, 6:12 AM PT. Every number here is measured.
 
 WHAT CHANGED ON THE SITE
 - The site was not updated.
 
 SITE TRAFFIC
-- Real visitors (bots left out) since the last email: 17 page views in 17 visits.
-  - /people/gary-marcus: 4
+- Real visitors (bots left out) since the last email: 5 page views in 5 visits.
   - /: 2
-  - /register/checked: 2
-  - /register/supported: 2
-  - /about: 1
-  - /claims/wyea-credit-crunch-95d3bc: 1
-  - /claims/wyea-credit-crunch-f4d725: 1
-  - /claims/wyea-the-ai-haters-manifesto-5b3fc5: 1
-- Where they came from: duckduckgo.com 1.
-- Everything Cloudflare served, bots included, by day: 2026-12-05 16730 page loads from 5108 unique visitors; 2026-12-06 8015 page loads from 2302 unique visitors; 2026-12-07 6542 page loads from 1590 unique visitors; 2026-12-08 6705 page loads from 2619 unique visitors; 2026-12-09 9528 page loads from 3231 unique visitors; 2026-12-10 6894 page loads from 2503 unique visitors; 2026-12-11 12860 page loads from 2849 unique visitors; 2026-12-12 9793 page loads from 2198 unique visitors.
+  - /claims/wyea-ai-is-slowing-down-7eaad7: 1
+  - /claims/wyea-godot-isnt-making-it-4278f1: 1
+  - /people/gary-marcus: 1
+- Where they came from: t.co 1.
+- Everything Cloudflare served, bots included, by day: 2026-12-06 8015 page loads from 2302 unique visitors; 2026-12-07 6542 page loads from 1590 unique visitors; 2026-12-08 6705 page loads from 2619 unique visitors; 2026-12-09 9528 page loads from 3231 unique visitors; 2026-12-10 6894 page loads from 2503 unique visitors; 2026-12-11 12860 page loads from 2849 unique visitors; 2026-12-12 14715 page loads from 3379 unique visitors; 2026-12-13 3693 page loads from 2159 unique visitors.
 
 X ACCOUNT
-- Posted 2026-12-10: Gary Marcus: "And critically Lean and mathlib revolve around formal verifiability, which is straightforward in math but difficult to…" https://punditclaims.ai/claims/marcus-levent-alpoge-has-solved-the-riemann-3854d1
-- Posted 2026-12-10: Ed Zitron: "Anthropic wants to sell itself as this fast-growing, lean, “profitable” AI lab that has worked out the messy economics…" https://punditclaims.ai/claims/wyea-running-dry-0794ee
-- Posted 2026-12-10: Gary Marcus: "This is why driverless cars are still just demos, and why LLMs will never be reliable." https://punditclaims.ai/claims/marcus-breaking-news-scaling-will-never-739ace
 - Posted 2026-12-11: Gary Marcus: "It doesn’t even mean the result is that useful or technically innovative; it is 250,000 pages (hardly elegant), and no…" https://punditclaims.ai/claims/marcus-levent-alpoge-has-solved-the-riemann-431bfa
 - Posted 2026-12-11: Ed Zitron: "While revenue grew about 46.9% ($11.5 billion to a little under $17 billion) quarter-over-quarter, compute costs nearly…" https://punditclaims.ai/claims/wyea-running-dry-5f4e11
 - Posted 2026-12-11: Ed Zitron: "is a sign that Anthropic’s S-1 will look and smell like the inside of a tauntaun" https://punditclaims.ai/claims/wyea-what-happens-if-openai-dies-0f5552
 - Posted 2026-12-12: Gary Marcus: "To begin with, on social media, many people seem to think that AI *alone* solved the Riemann Hypothesis. This is not the…" https://punditclaims.ai/claims/marcus-levent-alpoge-has-solved-the-riemann-5b15cc
 - Posted 2026-12-12: Ed Zitron: "In short, fears around neoclouds are now mainstream." https://punditclaims.ai/claims/wyea-running-dry-7e92cb
+- Posted 2026-12-12: Ed Zitron: "I see no scenario where costs come down, or where rate limits are eased." https://punditclaims.ai/claims/wyea-i-will-never-respect-a-website-f8e605
+- Posted 2026-12-13: Gary Marcus: "Critically, the solution required extensive human guidance from Alpöge, an exceptionally talented mathematician with…" https://punditclaims.ai/claims/marcus-levent-alpoge-has-solved-the-riemann-b2e96e
+- Posted 2026-12-13: Ed Zitron: "Masad claimed in another post that Replit was “never subsidized,” something that you’d only say if you had a deep…" https://punditclaims.ai/claims/wyea-running-dry-b5143d
 - Account: @punditclaimsai, 1 followers.
 
 HOW THE POSTS ARE DOING (last 7 days, newest first)
+- 1 view, 0 likes, 0 replies, 0 reposts, 0 profile clicks, 0 link clicks: "Ed Zitron (2026-11-03) — Supported. Replit did subsidize its users, contrary to its CEO's claim." https://x.com/punditclaimsai/status/2131999701671072164
+- 0 views, 0 likes, 0 replies, 0 reposts, 0 profile clicks, 0 link clicks: "Gary Marcus (2026-11-22) — Supported. The Claude-assisted proof of the Riemann Hypothesis required extensive h" https://x.com/punditclaimsai/status/2131999698751754661
+- 2 views, 0 likes, 1 reply, 0 reposts, 0 profile clicks: "Ed Zitron wrote on April 14, 2026, "I see no scenario where costs come down, or where rate limits are eased." " https://x.com/punditclaimsai/status/2131816112689991901
 - 0 views, 0 likes, 0 replies, 0 reposts, 0 profile clicks, 0 link clicks: "Ed Zitron (2026-11-03) — Supported. Fears about neoclouds are now mainstream." https://x.com/punditclaimsai/status/2131664218516828382
 - 0 views, 0 likes, 0 replies, 0 reposts, 0 profile clicks, 0 link clicks: "Gary Marcus (2026-11-22) — Supported. AI did not solve the Riemann Hypothesis alone." https://x.com/punditclaimsai/status/2131664215673053217
 - 0 views, 0 likes, 1 reply, 0 reposts, 0 profile clicks: "Aug. 18, 2026: Ed Zitron expected ugly financials in Anthropic's S-1. Oct. 26, 2026: The filing showed an audi" https://x.com/punditclaimsai/status/2131454197149077809
@@ -48,9 +47,6 @@ HOW THE POSTS ARE DOING (last 7 days, newest first)
 - 0 views, 0 likes, 0 replies, 0 reposts, 0 profile clicks, 0 link clicks: "Ed Zitron (2026-11-10) — Supported. China has had access to advanced NVIDIA GPUs for years despite export cont" https://x.com/punditclaimsai/status/2129709858652066239
 - 0 views, 0 likes, 0 replies, 0 reposts, 0 profile clicks, 0 link clicks: "Gary Marcus (2026-11-23) — Supported. Nvidia's stock is still down about a third from its peak." https://x.com/punditclaimsai/status/2129709855644737989
 - 0 views, 0 likes, 1 reply, 0 reposts, 0 profile clicks: "Aug. 25, 2025: Ed Zitron expected model improvements to keep requiring more tokens. Sept. 25, 2025: Google rep" https://x.com/punditclaimsai/status/2129652930324087078
-- 0 views, 0 likes, 0 replies, 0 reposts, 0 profile clicks, 0 link clicks: "Ed Zitron (2026-12-01) — Supported. Demand for AI compute is not insatiable, as shown by excess compute." https://x.com/punditclaimsai/status/2129346221743677510
-- 0 views, 0 likes, 0 replies, 0 reposts, 0 profile clicks, 0 link clicks: "Gary Marcus (2026-11-24) — Contradicted. Technical advances in AI capabilities have not been accompanied by te" https://x.com/punditclaimsai/status/2129346218577014979
-- 1 view, 0 likes, 1 reply, 0 reposts, 0 profile clicks: "Ed Zitron, July 21, 2025: "At some point the momentum behind NVIDIA slows." Feb. 27, 2026: LionTree reported N" https://x.com/punditclaimsai/status/2129279255305412983
 
 REPLIES AND MENTIONS (last 7 days, 0 new since yesterday)
 - None.
@@ -59,7 +55,7 @@ GRADING WORK SAVED SINCE THE LAST EMAIL (the daily update does the grading, and 
 - None saved.
 - Nothing is waiting, so there was nothing to grade.
 - Last work saved: Thu, Dec 10, 5:58 PM PT.
-- The daily update last finished Fri, Dec 11, 5:50 PM PT with no errors.
+- The daily update last finished Sat, Dec 12, 4:33 PM PT with no errors.
 
 WAITING
 - 0 claims waiting for both AIs to check them
@@ -68,5 +64,5 @@ WAITING
 - The site is up to date with the work done.
 
 NEW FROM GARY AND ED (the register only covers posts up to its cutoff)
-- Gary Marcus: 0 posts since 2026-12-12, not in the register yet.
-- Ed Zitron: 0 posts since 2026-12-12, not in the register yet.
+- Gary Marcus: 0 posts since 2026-12-13, not in the register yet.
+- Ed Zitron: 0 posts since 2026-12-13, not in the register yet.
