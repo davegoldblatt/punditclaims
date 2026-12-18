@@ -1,33 +1,33 @@
-Pundit Claims, the morning in plain words. Facts gathered Thu, Dec 17, 6:12 AM PT, covering everything since Wed, Dec 16, 6:11 AM PT. Every number here is measured.
+Pundit Claims, the morning in plain words. Facts gathered Fri, Dec 18, 6:13 AM PT, covering everything since Thu, Dec 17, 6:12 AM PT. Every number here is measured.
 
 WHAT CHANGED ON THE SITE
-- The site was updated (latest Wed, Dec 16, 11:20 AM PT).
-- 1 more claims on the site, 0 verdicts changed, 0 claims got a clear outcome, 0 new "probably right" or "probably wrong" calls, 0 newly held back, 0 came off the held-back list.
-- Neither person's answer on the home page changed.
+- The site was not updated.
 
 SITE TRAFFIC
-- Real visitors (bots left out) since the last email: 94 page views in 94 visits.
-  - /claims/marcus-a-new-ai-scaling-law-shell-game-baa1e0: 1
-  - /claims/marcus-chatgpt-at-age-two-608f86: 1
-  - /claims/marcus-could-china-devastate-the-us-without-d15aa1: 1
-  - /claims/marcus-deconstructing-geoffrey-hintons-weakest-cb96b8: 1
-  - /claims/marcus-hello-multimodal-hallucinations-1c3721: 1
-  - /claims/marcus-jensen-huang-resigns-cf0f20: 1
-  - /claims/marcus-no-anthropic-did-not-call-for-a-pause-f99681: 1
-  - /claims/marcus-the-grand-agi-delusion-2aaae2: 1
-- Everything Cloudflare served, bots included, by day: 2026-12-10 6894 page loads from 2503 unique visitors; 2026-12-11 12860 page loads from 2849 unique visitors; 2026-12-12 14715 page loads from 3379 unique visitors; 2026-12-13 12605 page loads from 2963 unique visitors; 2026-12-14 11294 page loads from 2613 unique visitors; 2026-12-15 28872 page loads from 2277 unique visitors; 2026-12-16 25833 page loads from 2772 unique visitors; 2026-12-17 5789 page loads from 2873 unique visitors.
+- Real visitors (bots left out) since the last email: 129 page views in 129 visits.
+  - /: 3
+  - /claims/ez-openai-convert-by-end-2025-or-dead: 1
+  - /claims/marcus-1984-but-with-llms-b17699: 1
+  - /claims/marcus-ai-agents-have-so-far-mostly-been-1fbf99: 1
+  - /claims/marcus-america-and-probably-the-world-stands-f400be: 1
+  - /claims/marcus-deepmind-and-openai-achieve-imo-gold-d275cc: 1
+  - /claims/marcus-everyone-is-cheating-their-way-through-abdf42: 1
+  - /claims/marcus-ezra-kleins-new-take-on-agi-and-why-f2426a: 1
+- Where they came from: www.aocr.org 1.
+- Everything Cloudflare served, bots included, by day: 2026-12-11 12860 page loads from 2849 unique visitors; 2026-12-12 14715 page loads from 3379 unique visitors; 2026-12-13 12605 page loads from 2963 unique visitors; 2026-12-14 11294 page loads from 2613 unique visitors; 2026-12-15 28872 page loads from 2277 unique visitors; 2026-12-16 25833 page loads from 2772 unique visitors; 2026-12-17 9491 page loads from 5146 unique visitors; 2026-12-18 10451 page loads from 2478 unique visitors.
 
 X ACCOUNT
-- Posted 2026-12-15: Gary Marcus: "Trading, for ordinary mortals who couldn’t get an advance allocation, started at 111. By the end of the day ANT had…" https://punditclaims.ai/claims/marcus-breaking-anthropic-stock-is-crashing-f2400d
-- Posted 2026-12-15: Ed Zitron: "Anthropic’s largest customers are also explicitly building competitors and/or actively discussing dropping their…" https://punditclaims.ai/claims/wyea-exit-liquidity-3c87b5
-- Posted 2026-12-15: Ed Zitron: "I believe that, at the very least, Microsoft will begin reducing costs in other areas of its business as a means of…" https://punditclaims.ai/claims/wyea-subprimeai-986b5a
 - Posted 2026-12-16: Gary Marcus: "Tech stocks continue to drop sharply today, following on the rout we saw last week." https://punditclaims.ai/claims/marcus-game-over-man-0ec699
 - Posted 2026-12-16: Ed Zitron: "Anthropic is playing a dangerous game where it either chooses to alienate some of its largest customers or drain them of…" https://punditclaims.ai/claims/wyea-exit-liquidity-cc1755
 - Posted 2026-12-16: Gary Marcus: "With all the circular financing, it was always hard to tell what was really happening." https://punditclaims.ai/claims/marcus-game-over-man-f1b480
 - Posted 2026-12-16: Ed Zitron: "All this ire towards AI data centers means that the price of borrowing for them is skyrocketing on top of ten-year-dated…" https://punditclaims.ai/claims/wyea-ai-had-better-work-out-f3e4c9
+- Posted 2026-12-17: Gary Marcus: "Oracle is down around 61% since I declared the excitement around its deal with OpenAI “peak bubble” last September" https://punditclaims.ai/claims/marcus-game-over-man-f4171d
+- Posted 2026-12-17: Ed Zitron: "though Bloomberg and I have both reported that Microsoft has around 2GW of it, even though it claimed to bring online a…" https://punditclaims.ai/claims/wyea-annualized-enron-rate-2f4937
 - Account: @punditclaimsai, 1 followers.
 
 HOW THE POSTS ARE DOING (last 7 days, newest first)
+- 0 views, 0 likes, 0 replies, 0 reposts, 0 profile clicks, 0 link clicks: "Ed Zitron (2026-10-13) — Supported. Microsoft has only around 2GW of operational AI capacity despite claiming " https://x.com/punditclaimsai/status/2133668372923441317
+- 0 views, 0 likes, 0 replies, 0 reposts, 0 profile clicks, 0 link clicks: "Gary Marcus (2026-11-16) — Supported. Oracle's stock is down around 61% since Marcus called the excitement aro" https://x.com/punditclaimsai/status/2133668369425412367
 - 0 views, 0 likes, 0 replies, 0 reposts, 0 profile clicks, 0 link clicks: "Ed Zitron (2026-10-20) — Supported. Borrowing costs for AI data centers are skyrocketing, making their economi" https://x.com/punditclaimsai/status/2133346455284802010
 - 0 views, 0 likes, 0 replies, 0 reposts, 0 profile clicks, 0 link clicks: "Gary Marcus (2026-11-16) — Supported. Circular financing in the AI industry made it hard to tell what was real" https://x.com/punditclaimsai/status/2133346452264861935
 - 0 views, 0 likes, 0 replies, 0 reposts, 0 profile clicks, 0 link clicks: "Ed Zitron (2026-10-28) — Supported. By demanding customers guarantee a minimum token spend, Anthropic is playi" https://x.com/punditclaimsai/status/2133105884847129060
@@ -45,19 +45,15 @@ HOW THE POSTS ARE DOING (last 7 days, newest first)
 - 0 views, 0 likes, 0 replies, 0 reposts, 0 profile clicks, 0 link clicks: "Ed Zitron (2026-11-03) — Supported. Fears about neoclouds are now mainstream." https://x.com/punditclaimsai/status/2131664218516828382
 - 0 views, 0 likes, 0 replies, 0 reposts, 0 profile clicks, 0 link clicks: "Gary Marcus (2026-11-22) — Supported. AI did not solve the Riemann Hypothesis alone." https://x.com/punditclaimsai/status/2131664215673053217
 - 0 views, 0 likes, 1 reply, 0 reposts, 0 profile clicks: "Aug. 18, 2026: Ed Zitron expected ugly financials in Anthropic's S-1. Oct. 26, 2026: The filing showed an audi" https://x.com/punditclaimsai/status/2131454197149077809
-- 0 views, 0 likes, 0 replies, 0 reposts, 0 profile clicks, 0 link clicks: "Gary Marcus (2026-11-22) — Contradicted. The AI-assisted Riemann result does not even show that the result is " https://x.com/punditclaimsai/status/2131299558281924631
-- 0 views, 0 likes, 0 replies, 0 reposts, 0 profile clicks, 0 link clicks: "Ed Zitron (2026-11-03) — Supported. In Q3 2026 Anthropic's revenue grew about 46.9% from the prior quarter whi" https://x.com/punditclaimsai/status/2131299555144589806
-- 0 views, 0 likes, 1 reply, 0 reposts, 0 profile clicks: "Apr. 8, 2024: Gary Marcus described driverless cars as still just demos. Jan. 19, 2024: Waymo reported over 1 " https://x.com/punditclaimsai/status/2131091927881654385
 
 REPLIES AND MENTIONS (last 7 days, 0 new since yesterday)
 - None.
 
 GRADING WORK SAVED SINCE THE LAST EMAIL (the daily update does the grading, and only work saved to the site's records shows here)
-- 1 claims graded
-- 1 rewrites checked
-- 1 claims checked by both AIs
+- None saved.
+- Nothing is waiting, so there was nothing to grade.
 - Last work saved: Wed, Dec 16, 11:15 AM PT.
-- The daily update last finished Wed, Dec 16, 11:21 AM PT with no errors.
+- The daily update last finished Thu, Dec 17, 7:26 AM PT with no errors.
 
 WAITING
 - 0 claims waiting for both AIs to check them
@@ -66,5 +62,5 @@ WAITING
 - The site is up to date with the work done.
 
 NEW FROM GARY AND ED (the register only covers posts up to its cutoff)
-- Gary Marcus: 0 posts since 2026-12-16, not in the register yet.
-- Ed Zitron: 0 posts since 2026-12-16, not in the register yet.
+- Gary Marcus: 0 posts since 2026-12-17, not in the register yet.
+- Ed Zitron: 0 posts since 2026-12-17, not in the register yet.
