@@ -1,31 +1,33 @@
-Pundit Claims, the morning in plain words. Facts gathered Fri, Dec 18, 6:13 AM PT, covering everything since Thu, Dec 17, 6:12 AM PT. Every number here is measured.
+Pundit Claims, the morning in plain words. Facts gathered Sat, Dec 19, 6:11 AM PT, covering everything since Fri, Dec 18, 6:13 AM PT. Every number here is measured.
 
 WHAT CHANGED ON THE SITE
 - The site was not updated.
 
 SITE TRAFFIC
-- Real visitors (bots left out) since the last email: 129 page views in 129 visits.
-  - /: 3
-  - /claims/ez-openai-convert-by-end-2025-or-dead: 1
-  - /claims/marcus-1984-but-with-llms-b17699: 1
-  - /claims/marcus-ai-agents-have-so-far-mostly-been-1fbf99: 1
-  - /claims/marcus-america-and-probably-the-world-stands-f400be: 1
-  - /claims/marcus-deepmind-and-openai-achieve-imo-gold-d275cc: 1
-  - /claims/marcus-everyone-is-cheating-their-way-through-abdf42: 1
-  - /claims/marcus-ezra-kleins-new-take-on-agi-and-why-f2426a: 1
-- Where they came from: www.aocr.org 1.
-- Everything Cloudflare served, bots included, by day: 2026-12-11 12860 page loads from 2849 unique visitors; 2026-12-12 14715 page loads from 3379 unique visitors; 2026-12-13 12605 page loads from 2963 unique visitors; 2026-12-14 11294 page loads from 2613 unique visitors; 2026-12-15 28872 page loads from 2277 unique visitors; 2026-12-16 25833 page loads from 2772 unique visitors; 2026-12-17 9491 page loads from 5146 unique visitors; 2026-12-18 10451 page loads from 2478 unique visitors.
+- Real visitors (bots left out) since the last email: 106 page views in 106 visits.
+  - /about: 1
+  - /changes/2: 1
+  - /claims/ez-anthropic-2025-revenue-4-6bn: 1
+  - /claims/marcus-25-ai-predictions-for-2025-from-marcus-cad01f: 1
+  - /claims/marcus-agi-will-not-happen-in-your-lifetime-28cf48: 1
+  - /claims/marcus-agi-will-not-happen-in-your-lifetime-965c4c: 1
+  - /claims/marcus-agi-will-not-happen-in-your-lifetime-ec5161: 1
+  - /claims/marcus-ai-literacy-hallucinations-and-the-a3f7cf: 1
+- Where they came from: t.co 1.
+- Everything Cloudflare served, bots included, by day: 2026-12-12 14715 page loads from 3379 unique visitors; 2026-12-13 12605 page loads from 2963 unique visitors; 2026-12-14 11294 page loads from 2613 unique visitors; 2026-12-15 28872 page loads from 2277 unique visitors; 2026-12-16 25833 page loads from 2772 unique visitors; 2026-12-17 9491 page loads from 5146 unique visitors; 2026-12-18 20713 page loads from 3925 unique visitors; 2026-12-19 9009 page loads from 1977 unique visitors.
 
 X ACCOUNT
-- Posted 2026-12-16: Gary Marcus: "Tech stocks continue to drop sharply today, following on the rout we saw last week." https://punditclaims.ai/claims/marcus-game-over-man-0ec699
-- Posted 2026-12-16: Ed Zitron: "Anthropic is playing a dangerous game where it either chooses to alienate some of its largest customers or drain them of…" https://punditclaims.ai/claims/wyea-exit-liquidity-cc1755
-- Posted 2026-12-16: Gary Marcus: "With all the circular financing, it was always hard to tell what was really happening." https://punditclaims.ai/claims/marcus-game-over-man-f1b480
-- Posted 2026-12-16: Ed Zitron: "All this ire towards AI data centers means that the price of borrowing for them is skyrocketing on top of ten-year-dated…" https://punditclaims.ai/claims/wyea-ai-had-better-work-out-f3e4c9
 - Posted 2026-12-17: Gary Marcus: "Oracle is down around 61% since I declared the excitement around its deal with OpenAI “peak bubble” last September" https://punditclaims.ai/claims/marcus-game-over-man-f4171d
 - Posted 2026-12-17: Ed Zitron: "though Bloomberg and I have both reported that Microsoft has around 2GW of it, even though it claimed to bring online a…" https://punditclaims.ai/claims/wyea-annualized-enron-rate-2f4937
+- Posted 2026-12-18: Ed Zitron: "Generative AI is hitting a wall, and any future improvements will be marginal, and cost billions to achieve." https://punditclaims.ai/claims/wyea-tss-ba8f03
+- Posted 2026-12-18: Gary Marcus: "Training is ridiculously expensive and getting more expensive." https://punditclaims.ai/claims/marcus-the-great-generative-ai-unraveling-0f6eca
+- Posted 2026-12-18: Ed Zitron: "Your depreciation costs here work out to about $1.54-per-GPU-per-hour, meaning that you’re losing nearly half of your…" https://punditclaims.ai/claims/wyea-annualized-enron-rate-e9c89c
 - Account: @punditclaimsai, 1 followers.
 
 HOW THE POSTS ARE DOING (last 7 days, newest first)
+- 4 views, 0 likes, 0 replies, 0 reposts, 0 profile clicks, 1 link click: "Ed Zitron (2026-10-13) — Contradicted. In the Canopy Wave B300 contract, depreciation of about $1.54 per GPU-h" https://x.com/punditclaimsai/status/2134031811885912250
+- 0 views, 0 likes, 0 replies, 0 reposts, 0 profile clicks, 0 link clicks: "Gary Marcus (2026-11-13) — Supported. Training generative AI models is very expensive and the cost is increasi" https://x.com/punditclaimsai/status/2134031808903704634
+- 0 views, 0 likes, 1 reply, 0 reposts, 0 profile clicks: "July 1, 2024. Ed Zitron wrote, “Generative AI is hitting a wall, and any future improvements will be marginal," https://x.com/punditclaimsai/status/2133993301854343498
 - 0 views, 0 likes, 0 replies, 0 reposts, 0 profile clicks, 0 link clicks: "Ed Zitron (2026-10-13) — Supported. Microsoft has only around 2GW of operational AI capacity despite claiming " https://x.com/punditclaimsai/status/2133668372923441317
 - 0 views, 0 likes, 0 replies, 0 reposts, 0 profile clicks, 0 link clicks: "Gary Marcus (2026-11-16) — Supported. Oracle's stock is down around 61% since Marcus called the excitement aro" https://x.com/punditclaimsai/status/2133668369425412367
 - 0 views, 0 likes, 0 replies, 0 reposts, 0 profile clicks, 0 link clicks: "Ed Zitron (2026-10-20) — Supported. Borrowing costs for AI data centers are skyrocketing, making their economi" https://x.com/punditclaimsai/status/2133346455284802010
@@ -42,9 +44,6 @@ HOW THE POSTS ARE DOING (last 7 days, newest first)
 - 1 view, 0 likes, 0 replies, 0 reposts, 0 profile clicks, 0 link clicks: "Ed Zitron (2026-11-03) — Supported. Replit did subsidize its users, contrary to its CEO's claim." https://x.com/punditclaimsai/status/2131999701671072164
 - 0 views, 0 likes, 0 replies, 0 reposts, 0 profile clicks, 0 link clicks: "Gary Marcus (2026-11-22) — Supported. The Claude-assisted proof of the Riemann Hypothesis required extensive h" https://x.com/punditclaimsai/status/2131999698751754661
 - 2 views, 0 likes, 1 reply, 0 reposts, 0 profile clicks: "Ed Zitron wrote on April 14, 2026, "I see no scenario where costs come down, or where rate limits are eased." " https://x.com/punditclaimsai/status/2131816112689991901
-- 0 views, 0 likes, 0 replies, 0 reposts, 0 profile clicks, 0 link clicks: "Ed Zitron (2026-11-03) — Supported. Fears about neoclouds are now mainstream." https://x.com/punditclaimsai/status/2131664218516828382
-- 0 views, 0 likes, 0 replies, 0 reposts, 0 profile clicks, 0 link clicks: "Gary Marcus (2026-11-22) — Supported. AI did not solve the Riemann Hypothesis alone." https://x.com/punditclaimsai/status/2131664215673053217
-- 0 views, 0 likes, 1 reply, 0 reposts, 0 profile clicks: "Aug. 18, 2026: Ed Zitron expected ugly financials in Anthropic's S-1. Oct. 26, 2026: The filing showed an audi" https://x.com/punditclaimsai/status/2131454197149077809
 
 REPLIES AND MENTIONS (last 7 days, 0 new since yesterday)
 - None.
@@ -53,7 +52,7 @@ GRADING WORK SAVED SINCE THE LAST EMAIL (the daily update does the grading, and 
 - None saved.
 - Nothing is waiting, so there was nothing to grade.
 - Last work saved: Wed, Dec 16, 11:15 AM PT.
-- The daily update last finished Thu, Dec 17, 7:26 AM PT with no errors.
+- The daily update last finished Fri, Dec 18, 7:20 AM PT with no errors.
 
 WAITING
 - 0 claims waiting for both AIs to check them
@@ -62,5 +61,5 @@ WAITING
 - The site is up to date with the work done.
 
 NEW FROM GARY AND ED (the register only covers posts up to its cutoff)
-- Gary Marcus: 0 posts since 2026-12-17, not in the register yet.
-- Ed Zitron: 0 posts since 2026-12-17, not in the register yet.
+- Gary Marcus: 0 posts since 2026-12-18, not in the register yet.
+- Ed Zitron: 0 posts since 2026-12-18, not in the register yet.
