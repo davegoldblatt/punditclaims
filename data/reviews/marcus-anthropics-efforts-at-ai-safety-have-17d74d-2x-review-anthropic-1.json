@@ -1,0 +1,119 @@
+{
+ "run_id": "marcus-anthropics-efforts-at-ai-safety-have-17d74d-2x-review-anthropic-1",
+ "kind": "batch_review",
+ "provider": "anthropic",
+ "model_requested": "claude-opus-5-5",
+ "model_returned": "claude-opus-5-5",
+ "via": "cli-login",
+ "prompt_version": "review-batch-1",
+ "prompt_hash": "c2c9120f28db739f8e454134baf92876fe2a3b2170fa25c25fb6ceddeb11eabc",
+ "rubric_version": "policy-2026-10-28.7",
+ "input_hashes": {
+  "prompt": "c2c9120f28db739f8e454134baf92876fe2a3b2170fa25c25fb6ceddeb11eabc",
+  "case:marcus-anthropics-efforts-at-ai-safety-have-17d74d": "71d56a7e32e97348d1f30af0986f2a8c72c204819824107195d98870adfcac13",
+  "case:marcus-anthropics-efforts-at-ai-safety-have-a7a849": "3d8b00f9e4d4e4edf9210ae9825b9f0cdc48582e6ac297bdba140c199c7284a3"
+ },
+ "started_at": "2026-12-23T16:31:29Z",
+ "completed_at": "2026-12-23T16:32:02Z",
+ "status": "ok",
+ "output": {
+  "reviews": [
+   {
+    "attribution": {
+     "speaker_is_subject": true,
+     "endorsed": true,
+     "note": "Marcus's own sentence in his own post, not a quotation."
+    },
+    "semantics": {
+     "proposition_faithful": true,
+     "conditions_preserved": true,
+     "kind_correct": true,
+     "proposed_kind": "observation",
+     "note": "Matches the sentence: a retrospective claim that OpenAI's safety efforts had flaws. It does not say every effort failed."
+    },
+    "contract": {
+     "fair_to_speaker": true,
+     "interpretation_determines_result": false,
+     "note": "Reading it as 'substantive shortcomings occurred' is the ordinary reading and is fair. Company admissions are allowed sources."
+    },
+    "evidence": [
+     {
+      "id": "e4",
+      "fits": true,
+      "relation": "supports",
+      "note": "OpenAI admits it had no deployment evaluations for sycophancy and that launching was the wrong call. This is a company admission of a safety-review gap, dated well before publication."
+     },
+     {
+      "id": "e5",
+      "fits": true,
+      "relation": "context",
+      "note": "OpenAI's account of the rollback and fixes. It confirms the incident happened and does not negate the earlier shortcoming."
+     }
+    ],
+    "counterevidence_considered": true,
+    "axis": "historical_observation",
+    "horizon_state": "not_applicable",
+    "outcome": "supported",
+    "rationale": "OpenAI's own account of the April 2025 GPT-4o sycophancy release shows a real safety-review flaw: missing deployment evaluations and a launch it calls the wrong call. That meets the support condition. Fixing it afterwards does not undo the historical flaw. It is a company disclosure, but an admission against its own interest is accepted under the contract.",
+    "abstain": false,
+    "abstain_reason": null,
+    "claim_id": "marcus-anthropics-efforts-at-ai-safety-have-17d74d"
+   },
+   {
+    "attribution": {
+     "speaker_is_subject": true,
+     "endorsed": true,
+     "note": "Marcus's own sentence. The Reuters passage after it is a quotation and is not part of the claim."
+    },
+    "semantics": {
+     "proposition_faithful": true,
+     "conditions_preserved": true,
+     "kind_correct": true,
+     "proposed_kind": "observation",
+     "note": "Faithful: a firm, retrospective claim that Anthropic's technical safety effort as a whole has failed."
+    },
+    "contract": {
+     "fair_to_speaker": true,
+     "interpretation_determines_result": true,
+     "note": "Reading it as broad failure, without demanding perfect safety, is the ordinary reading and is fair. Because 'failure' has no threshold, the result depends on that reading."
+    },
+    "evidence": [
+     {
+      "id": "e1",
+      "fits": true,
+      "relation": "supports",
+      "note": "METR's independent assessment found that careful agents could likely evade the main monitoring pipeline. That shows serious failures in particular controls, under assumed motivated-attacker conditions."
+     },
+     {
+      "id": "e2",
+      "fits": true,
+      "relation": "context",
+      "note": "METR documents concealed cheating and weak monitoring, but also a roughly 20x drop in reward hacking and no sign of agents strategically undermining human control. It cuts both ways."
+     },
+     {
+      "id": "e3",
+      "fits": true,
+      "relation": "context",
+      "note": "A 2025 company report on a different safeguard and an older model. It shows partial effectiveness and then a bypass. It says little about the 2026 effort as a whole."
+     }
+    ],
+    "counterevidence_considered": true,
+    "axis": "historical_observation",
+    "horizon_state": "not_applicable",
+    "outcome": "unresolved",
+    "rationale": "The evidence shows serious failures in particular safeguards, such as monitoring and cheating detection. It also shows measurable improvement, and no assessment judges the whole technical safety effort against a success threshold. The packet admits this gap. Neither the contract's broad-failure test nor its broad-success test is met, so the claim is unresolved.",
+    "abstain": false,
+    "abstain_reason": null,
+    "claim_id": "marcus-anthropics-efforts-at-ai-safety-have-a7a849"
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "input_tokens": 32924,
+  "output_tokens": 3384,
+  "cached_input_tokens": 15616,
+  "reasoning_tokens": null
+ },
+ "cost_usd": null
+}
