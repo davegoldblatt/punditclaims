@@ -1,0 +1,149 @@
+{
+ "run_id": "marcus-is-scott-aaronson-a-raging-doofus-5c4631-3x-review-anthropic-1",
+ "kind": "batch_review",
+ "provider": "anthropic",
+ "model_requested": "claude-opus-5-5",
+ "model_returned": "claude-opus-5-5",
+ "via": "cli-login",
+ "prompt_version": "review-batch-1",
+ "prompt_hash": "c2c9120f28db739f8e454134baf92876fe2a3b2170fa25c25fb6ceddeb11eabc",
+ "rubric_version": "policy-2026-10-28.7",
+ "input_hashes": {
+  "prompt": "c2c9120f28db739f8e454134baf92876fe2a3b2170fa25c25fb6ceddeb11eabc",
+  "case:marcus-is-scott-aaronson-a-raging-doofus-5c4631": "59a18ea47dfc4e7d2afab90bf76312ac482d56d971019b4d0b411a795b3a795c",
+  "case:marcus-is-scott-aaronson-a-raging-doofus-a64d4a": "034d685f374cf27d768c5e9158f7d1e01c64671972cc8373469a20850ec59b87",
+  "case:marcus-is-scott-aaronson-a-raging-doofus-cda8eb": "a5688e31e175f9c2c0619e8e30182721c0d80b186c052bb96f9b0dc17208477c"
+ },
+ "started_at": "2026-12-30T16:39:10Z",
+ "completed_at": "2026-12-30T16:39:40Z",
+ "status": "ok",
+ "output": {
+  "reviews": [
+   {
+    "attribution": {
+     "speaker_is_subject": true,
+     "endorsed": true,
+     "note": "Marcus's own words in his post. He states his own view that Nielsen's general claim of garbage seems confirmed."
+    },
+    "semantics": {
+     "proposition_faithful": true,
+     "conditions_preserved": true,
+     "kind_correct": true,
+     "proposed_kind": "observation",
+     "note": "The proposition keeps the 'seems' qualifier as 'appears'. It is an evaluative observation about proof quality, but 'garbage' has no defined threshold."
+    },
+    "contract": {
+     "fair_to_speaker": true,
+     "interpretation_determines_result": true,
+     "note": "The contract rightly declines to give 'garbage' a firm plain reading. The wording is evaluative and qualified by 'seems to me', so no determinate support or contradiction condition exists."
+    },
+    "evidence": [
+     {
+      "id": "e1",
+      "fits": true,
+      "relation": "context",
+      "note": "A dated GitHub audit comment (Nov 23) calling the predicate vestigial. It points to redundancy but cannot settle an undefined judgment of 'garbage'."
+     }
+    ],
+    "counterevidence_considered": true,
+    "axis": "not_applicable",
+    "horizon_state": "not_applicable",
+    "outcome": "not_adjudicable",
+    "rationale": "This is a qualified, evaluative quality judgment ('garbage', 'seems to me') with no defined measure. Findings of vestigial code fit one possible reading but cannot score an unspecified quality claim, so the case is not adjudicable.",
+    "abstain": false,
+    "abstain_reason": null,
+    "claim_id": "marcus-is-scott-aaronson-a-raging-doofus-5c4631"
+   },
+   {
+    "attribution": {
+     "speaker_is_subject": true,
+     "endorsed": true,
+     "note": "Marcus reproduces his own tweet in his post and endorses it. Nielsen's secondary claim is something he endorses here, not merely quotes."
+    },
+    "semantics": {
+     "proposition_faithful": true,
+     "conditions_preserved": true,
+     "kind_correct": true,
+     "proposed_kind": "observation",
+     "note": "'To a modest degree' limits how strongly the evidence supports the claim; it is not a probability hedge. The proposition and its scope (some unnecessary code in the Lean) are kept."
+    },
+    "contract": {
+     "fair_to_speaker": true,
+     "interpretation_determines_result": false,
+     "note": "Reading 'unnecessary crud' as redundant code that can be removed while the result is kept is an ordinary, fair plain reading. It neither inflates the claim to cover overall elegance nor shrinks it."
+    },
+    "evidence": [
+     {
+      "id": "e1",
+      "fits": true,
+      "relation": "supports",
+      "note": "PR review dated Nov 24 removes the vacuous anyGeometry/GeoP scaffolding across 33 files. 106 modules rebuild with standard axioms, and prior art shows Main still builds without it."
+     }
+    ],
+    "counterevidence_considered": true,
+    "axis": "historical_observation",
+    "horizon_state": "not_applicable",
+    "outcome": "supported",
+    "rationale": "Primary review records from the target period show the disputed predicate was trivially true and could be removed while the builds and the checked statements stayed the same. That meets the narrow support condition. The headline theorems were not re-checked in this PR, but the cited excision test covers Main.",
+    "abstain": false,
+    "abstain_reason": null,
+    "claim_id": "marcus-is-scott-aaronson-a-raging-doofus-a64d4a"
+   },
+   {
+    "attribution": {
+     "speaker_is_subject": true,
+     "endorsed": true,
+     "note": "Marcus's own parenthetical in his post."
+    },
+    "semantics": {
+     "proposition_faithful": true,
+     "conditions_preserved": true,
+     "kind_correct": true,
+     "proposed_kind": "observation",
+     "note": "Compound observation: lots of AI cyberhacking, RSA-2048 not yet broken or the issue, and Aaronson's panic was premature. The 'premature' part is partly evaluative."
+    },
+    "contract": {
+     "fair_to_speaker": true,
+     "interpretation_determines_result": true,
+     "note": "Reading 'broken' as a publicly verified practical compromise is ordinary. 'Premature' has no stated standard, so the result depends on interpretation."
+    },
+    "evidence": [
+     {
+      "id": "e1",
+      "fits": true,
+      "relation": "supports",
+      "note": "Cloudflare's Dec 22 incident-response report of surging AI-enabled attacks supports the cyberhacking part only. It is a company source, but it reports attacks on others."
+     },
+     {
+      "id": "e2",
+      "fits": true,
+      "relation": "context",
+      "note": "Secondary report: no public RSA-2048 break as of Dec 8, and Aaronson clarified on Nov 27. It does not cover status through Dec 29 or authenticate his statements."
+     },
+     {
+      "id": "e3",
+      "fits": true,
+      "relation": "context",
+      "note": "Official Dec 2 statement: disclosed discoveries affect some cryptography in use, but no immediate widespread threat. It does not name RSA-2048 and complicates the 'premature' judgment."
+     }
+    ],
+    "counterevidence_considered": true,
+    "axis": "historical_observation",
+    "horizon_state": "not_applicable",
+    "outcome": "unresolved",
+    "rationale": "The cyberhacking part is supported. RSA-2048 status is documented only up to Dec 8 by a secondary source. The 'premature panic' part lacks authenticated statements by Aaronson and a standard, and e3 shows some disclosed basis for concern. The core claims are not settled by the packet.",
+    "abstain": false,
+    "abstain_reason": null,
+    "claim_id": "marcus-is-scott-aaronson-a-raging-doofus-cda8eb"
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "input_tokens": 21579,
+  "output_tokens": 3306,
+  "cached_input_tokens": 0,
+  "reasoning_tokens": null
+ },
+ "cost_usd": null
+}
